@@ -139,13 +139,13 @@ html, body {
   text-align: center;
 }
 
-/* Band 4: Subtitle Bar (Y: 1580 - 1740 px; bottom 180px safe zone) */
+/* Band 4: Subtitle Bar (raised to Y: 1455 - 1605 px; >= 90px gap below math panel, 315px clear at bottom) */
 #caption-zone {
   position: absolute;
   left: 60px;
   right: 60px;
-  top: 1580px;
-  height: 160px;
+  top: 1455px;
+  height: 150px;
   display: flex;
   align-items: center;
   justify-content: center;

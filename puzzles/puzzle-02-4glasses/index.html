@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Puzzle 02: The 4 Glasses — @still_outsmarted (Final Phase 2)</title>
+  <link rel="stylesheet" href="./theme.css" />
+  <link rel="stylesheet" href="./layout.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    /* Hook: Editorial Patrick Jane Card (Scene 1 ONLY) */
+    #hook-card-wrap {
+      position: absolute;
+      left: 0; right: 0; top: 0; height: 1920px;
+      display: flex; flex-direction: column; align-items: center;
+      pointer-events: none; z-index: 18; opacity: 0;
+    }
+    #hook-badge {
+      margin-top: 150px;
+      display: inline-flex; align-items: center;
+      padding: 9px 26px; border-radius: 999px;
+      background: var(--card-bg); border: 2px solid var(--ink);
+      font-family: var(--font-mono); font-size: 21px; font-weight: 700;
+      letter-spacing: 0.16em; color: var(--crimson);
+      box-shadow: 2px 3px 0 rgba(28, 29, 32, 0.14);
+    }
+    #hook-photo-frame {
+      position: relative; margin-top: 48px;
+      width: 720px; height: 800px; border-radius: 22px; overflow: hidden;
+      background: #F6ECE1; border: 3.5px solid var(--ink);
+      box-shadow: 8px 10px 0 rgba(28, 29, 32, 0.14);
+    }
+    #hook-photo-frame img {
+      width: 100%; height: 100%; object-fit: cover; object-position: 54% 25%;
+      display: block; filter: contrast(1.04) saturate(0.95);
+      transform-origin: center center;
+    }
+    #hook-sub {
+      margin-top: 40px;
+      font-family: var(--font-serif); font-style: italic;
+      font-size: 46px; font-weight: 700; color: var(--ink);
+    }
+
+    /* Math & Logic Panel (Y: 1075 - 1400 px -> >= 55px clear above raised caption bar at Y: 1455!) */
+    #math-panel { top: 1075px; height: 325px; }
+    .logic-row {
+      position: absolute; left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start; opacity: 0; gap: 16px;
+    }
+
+    .rule-strip {
+      display: inline-flex; align-items: center; gap: 16px;
+      padding: 14px 32px; border-radius: 16px;
+      background: var(--card-bg); border: 2.4px solid var(--ink);
+      font-family: var(--font-mono); font-size: 27px; font-weight: 700;
+      color: var(--ink); box-shadow: 3px 4px 0 rgba(28, 29, 32, 0.12);
+    }
+    .rule-pill-u { color: var(--cobalt); }
+    .rule-pill-d { color: var(--amber); }
+    .rule-pill-w { color: var(--green); }
+
+    .pause-pill {
+      display: inline-flex; align-items: center; gap: 14px;
+      padding: 18px 36px; border-radius: 999px;
+      background: var(--cobalt-soft); border: 2.8px solid var(--cobalt);
+      font-family: var(--font-mono); font-size: 28px; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--cobalt);
+      box-shadow: 3px 4px 0 rgba(37, 99, 235, 0.16);
+    }
+
+    .wrong-wrap {
+      position: relative; display: inline-flex; align-items: center;
+      padding: 16px 38px; border-radius: 16px;
+      background: var(--card-bg); border: 2.4px solid var(--ink);
+      font-family: var(--font-serif); font-size: 50px; font-weight: 700;
+      color: var(--ink); box-shadow: 3px 4px 0 rgba(28, 29, 32, 0.12);
+    }
+    #strike-random {
+      position: absolute; left: 14px; right: 14px; top: 50%; height: 6px;
+      background: var(--crimson); border-radius: 3px;
+      transform-origin: left center;
+    }
+
+    #turn-bar {
+      position: absolute; top: 0px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 18px; opacity: 0;
+    }
+    .turn-dot {
+      width: 96px; height: 52px; border-radius: 12px;
+      background: var(--card-bg); border: 2.2px solid var(--ink-faint);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 26px; font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .turn-dot.active { background: var(--ink); border-color: var(--ink); color: #F7F4EE; box-shadow: 3px 4px 0 rgba(28, 29, 32, 0.18); }
+    .turn-dot.done   { background: var(--cobalt-soft); border-color: var(--cobalt); color: var(--cobalt); }
+    .turn-dot.win    { background: var(--green); border-color: var(--green); color: #FFFFFF; box-shadow: 3px 4px 0 rgba(21, 128, 61, 0.25); }
+
+    #turn-card-slot {
+      position: absolute; top: 76px; left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .turn-card {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 15px 34px; border-radius: 16px;
+      background: var(--card-bg); border: 2.4px solid var(--ink);
+      font-family: var(--font-serif); font-size: 38px; font-weight: 700;
+      color: var(--ink); box-shadow: 3px 4px 0 rgba(28, 29, 32, 0.12);
+    }
+    .turn-sub {
+      font-family: var(--font-mono); font-size: 23px; font-weight: 700;
+      padding: 8px 22px; border-radius: 999px;
+    }
+    .turn-sub.crimson { background: var(--crimson-soft); border: 2px solid var(--crimson); color: var(--crimson); }
+    .turn-sub.cobalt  { background: var(--cobalt-soft);  border: 2px solid var(--cobalt);  color: var(--cobalt); }
+    .turn-sub.amber   { background: var(--amber-soft);   border: 2px solid var(--amber);   color: var(--amber); }
+    .turn-sub.green   { background: var(--green-soft);   border: 2px solid var(--green);   color: var(--green); }
+
+    #branch-labels {
+      position: absolute; left: 0; right: 0; top: 0; height: 1920px;
+      pointer-events: none; z-index: 16; opacity: 0;
+    }
+    .br-lbl {
+      position: absolute; width: 380px; text-align: center;
+      font-family: var(--font-mono); font-size: 23px; font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .br-title { top: 412px; color: var(--ink); font-size: 25px; }
+    .br-outcome { top: 862px; display: flex; justify-content: center; }
+    .br-pill {
+      padding: 9px 22px; border-radius: 999px;
+      font-size: 22px; font-weight: 700; background: var(--card-bg);
+    }
+    .br-pill.green  { border: 2.4px solid var(--green);  color: var(--green);  background: var(--green-soft); }
+    .br-pill.amber  { border: 2.4px solid var(--amber);  color: var(--amber);  background: var(--amber-soft); }
+    .br-pill.cobalt { border: 2.4px solid var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+
+    #finale-stamp {
+      display: inline-flex; align-items: center; gap: 18px;
+      padding: 16px 38px; border-radius: 18px;
+      background: var(--green-soft); border: 3.2px solid var(--green);
+      font-family: var(--font-mono); font-size: 36px; font-weight: 700;
+      letter-spacing: 0.06em; color: var(--green);
+      box-shadow: 4px 6px 0 rgba(21, 128, 61, 0.22);
+    }
+
+    /* Scene 12: Closing CTA ONLY (@still_outsmarted) */
+    .cta-box {
+      position: relative; top: -180px;
+      display: flex; flex-direction: column; align-items: center; gap: 32px;
+    }
+    .cta-ring {
+      position: relative; width: 244px; height: 244px; border-radius: 999px;
+      background: var(--card-bg); border: 4px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 4px 6px 0 rgba(28, 29, 32, 0.12);
+    }
+    .cta-pulse {
+      position: absolute; inset: -14px; border-radius: 999px;
+      border: 3.5px solid var(--green); opacity: 0;
+    }
+    .cta-ambient {
+      position: absolute; inset: -10px; border-radius: 999px;
+      border: 2.2px solid var(--ink); opacity: 0;
+    }
+    .cta-badge {
+      position: absolute; bottom: -24px; width: 74px; height: 74px;
+      border-radius: 999px; background: var(--crimson); border: 4px solid var(--paper);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-sans); font-size: 44px; font-weight: 900; color: #FFFFFF;
+    }
+    .cta-text {
+      font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--ink-muted);
+    }
+    #ink-flash {
+      position: absolute; inset: 0; background: #FDFBF7;
+      opacity: 0; pointer-events: none; z-index: 45;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas"
+       data-theme="paper-pencil"
+       data-composition-id="puzzle-02-4glasses"
+       data-width="1080"
+       data-height="1920"
+       data-duration="97.15"
+       data-fps="30">
+
+    <!-- Subtle drafting dot grid + organic paper grain (<= 8% opacity) -->
+    <svg id="paper-texture" width="1080" height="1920" viewBox="0 0 1080 1920">
+      <defs>
+        <pattern id="draft-dots" width="44" height="44" patternUnits="userSpaceOnUse">
+          <circle cx="22" cy="22" r="1.15" fill="#1C1D20" opacity="0.075" />
+        </pattern>
+        <filter id="grain-filter">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+      </defs>
+      <rect width="1080" height="1920" fill="url(#draft-dots)" />
+      <rect width="1080" height="1920" filter="url(#grain-filter)" opacity="0.036" />
+    </svg>
+
+    <!-- Band 1: Header Block (Y: 90 - 225 px) -->
+    <header id="header-bar">
+      <div class="puzzle-badge">PUZZLE 02</div>
+      <h1 class="puzzle-title">The 4 Glasses</h1>
+    </header>
+
+    <!-- Scene 1 ONLY: Patrick Jane Editorial Hook Card -->
+    <div id="hook-card-wrap">
+      <div id="hook-badge">MENTALIST TEST</div>
+      <div id="hook-photo-frame">
+        <img id="hook-img" src="./patrick-jane.jpg" alt="Patrick Jane" />
+      </div>
+      <div id="hook-sub">Spot the trick before the rules end.</div>
+    </div>
+
+    <!-- Band 2: Hero Diagram Stage (SVG full-canvas) -->
+    <svg id="hero-stage" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+
+    <!-- Split-branch labels (symmetric around X=295 and X=785) -->
+    <div id="branch-labels">
+      <div id="br-left-title" class="br-lbl br-title" style="left: 105px;">CASE A</div>
+      <div id="br-right-title" class="br-lbl br-title" style="left: 595px;">CASE B</div>
+      <div id="br-left-out" class="br-lbl br-outcome" style="left: 105px;"><span id="br-left-pill" class="br-pill green">WIN (4 U)</span></div>
+      <div id="br-right-out" class="br-lbl br-outcome" style="left: 595px;"><span id="br-right-pill" class="br-pill amber">2D ADJACENT</span></div>
+    </div>
+
+    <!-- Band 3: Logic & Turn-Tracker Panel (Y: 1075 - 1400 px) -->
+    <section id="math-panel">
+      <div id="rule-row" class="logic-row" style="top: 28px;">
+        <div class="rule-strip">
+          <span class="rule-pill-u">ALL 4 U</span>
+          <span style="color: var(--ink-muted); font-size: 22px;">OR</span>
+          <span class="rule-pill-d">ALL 4 D</span>
+          <span>=</span>
+          <span class="rule-pill-w">WIN</span>
+        </div>
+        <div class="turn-sub cobalt" style="margin-top: 4px;">Pick 2 &rarr; Check &rarr; Flip Either</div>
+      </div>
+
+      <div id="catch-row" class="logic-row" style="top: 56px;">
+        <div class="turn-sub crimson" style="font-size: 27px; padding: 14px 32px;">TABLE SPINS AFTER EVERY TURN</div>
+      </div>
+
+      <div id="pause-row" class="logic-row" style="top: 44px;">
+        <div id="pause-pill-box" class="pause-pill">PAUSE &amp; COMMENT YOUR ANSWER</div>
+      </div>
+
+      <div id="wrong-row" class="logic-row" style="top: 24px;">
+        <div id="wrong-wrap" class="wrong-wrap">
+          <span>Random Guessing</span>
+          <div id="strike-random"></div>
+        </div>
+        <div class="turn-sub crimson">Hope &amp; luck won't work</div>
+      </div>
+
+      <div id="turn-bar">
+        <div id="td-1" class="turn-dot">T1</div>
+        <div id="td-2" class="turn-dot">T2</div>
+        <div id="td-3" class="turn-dot">T3</div>
+        <div id="td-4" class="turn-dot">T4</div>
+        <div id="td-5" class="turn-dot">T5</div>
+      </div>
+
+      <div id="turn-card-slot">
+        <div id="tc-main" class="turn-card" style="opacity: 0;">T1: Diagonal &rarr; Both U</div>
+        <div id="tc-sub" class="turn-sub crimson" style="opacity: 0;">NOT BOTH U (at least one D)</div>
+        <div id="finale-stamp" style="opacity: 0;">5 TURNS &middot; ZERO LUCK</div>
+      </div>
+    </section>
+
+    <!-- Band 4: Subtitle Bar (raised to Y: 1455 - 1605 px in layout.css) -->
+    <footer id="caption-zone">
+      <div id="caption-pill"></div>
+    </footer>
+
+    <!-- Scene 12 ONLY: @still_outsmarted Closing CTA -->
+    <div id="cta-layer">
+      <div class="cta-box">
+        <div class="cta-ring" id="cta-ring" style="overflow: visible;">
+          <div class="cta-ambient" id="cta-ambient"></div>
+          <div class="cta-pulse" id="cta-pulse"></div>
+          <img src="./logo.png" alt="still_outsmarted" style="width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display: block;" />
+          <div class="cta-badge" id="cta-badge">+</div>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--ink); letter-spacing: 0.03em; margin-top: 12px;">@still_outsmarted</div>
+        <div class="cta-text" id="cta-text" style="margin-top: -22px;">Follow for more</div>
+      </div>
+    </div>
+
+    <div id="ink-flash"></div>
+    <div id="fade-overlay"></div>
+  </div>
+
+  <script src="./primitives.js"></script>
+  <script>
+    (function () {
+      const svg = document.getElementById("hero-stage");
+      const G = window.GlassPrimitives;
+      G.ensureDefs(svg);
+
+      // 3 nested wrappers strictly locked at X = 540
+      const pos = G.el("g", { id: "hero-pos", transform: "translate(540, 660)" }, svg);
+      const scale = G.el("g", { id: "hero-scale" }, pos);
+      const rotor = G.el("g", { id: "hero-rotor" }, scale);
+
+      const mainTable = G.buildTable(svg, "main", ["D", "D", "U", "D"]);
+      rotor.appendChild(mainTable.group);
+
+      // Draw-on dash lengths for rim
+      const RIM_CIRC = 2 * Math.PI * 270;
+      mainTable.rim.setAttribute("stroke-dasharray", RIM_CIRC.toFixed(1));
+
+      const spinArrows = G.buildSpinArrows(scale);
+      const blindfold = G.buildBlindfold(scale);
+      const randomZig = G.buildRandomZigzag(rotor);
+      const heroBell = G.buildBell(scale, "hero-bell", 0, 0, 1.48);
+
+      // Concentric expanding pulse ring (for Scene 5 pause & Scene 11 win celebration)
+      const ambientRing = G.el("circle", {
+        id: "hero-ambient-ring", cx: "0", cy: "0", r: "270",
+        fill: "none", stroke: "#2563EB", "stroke-width": "3.5", opacity: "0",
+      }, scale);
+
+      const pairLbl = G.el("text", {
+        id: "pair-label", x: "0", y: "-312", "text-anchor": "middle",
+        fill: "#1C1D20", "font-size": "28", "font-weight": "700",
+        "font-family": "var(--font-mono)", "letter-spacing": "0.14em", opacity: "0",
+      }, scale);
+
+      // Symmetrical Side-by-Side Split Branch Group (X=295 and X=785)
+      const splitGroup = G.el("g", { id: "split-group", opacity: "0" }, svg);
+      G.el("path", {
+        d: "M 540 315 L 540 350 M 295 350 L 785 350 M 295 350 L 295 385 M 785 350 L 785 385",
+        fill: "none", stroke: "#1C1D20", "stroke-width": "3", "stroke-dasharray": "8 6"
+      }, splitGroup);
+
+      const leftPos = G.el("g", { id: "left-mini-pos", transform: "translate(295, 650) scale(0.56)" }, splitGroup);
+      const leftMini = G.buildTable(svg, "left", ["U", "U", "U", "U"]);
+      leftPos.appendChild(leftMini.group);
+      const leftBell = G.buildBell(leftPos, "left-bell", 0, 0, 1.38);
+
+      const rightPos = G.el("g", { id: "right-mini-pos", transform: "translate(785, 650) scale(0.56)" }, splitGroup);
+      const rightMini = G.buildTable(svg, "right", ["D", "U", "U", "D"]);
+      rightPos.appendChild(rightMini.group);
+      const rightBell = G.buildBell(rightPos, "right-bell", 0, 0, 1.38);
+
+      const CAPTIONS = [
+        [0.00, 4.56, "If you think like Patrick Jane, you'll spot the trick before I even finish explaining the rules."],
+        [5.42, 8.02, "You're sitting at a table with four glasses in a square."],
+        [8.62, 10.64, "Some are facing up, some are facing down."],
+        [11.30, 12.26, "You're wearing a blindfold."],
+        [13.36, 16.46, "Every turn, you can pick any two glasses, check them,"],
+        [16.76, 18.12, "and flip whichever ones you want."],
+        [18.64, 22.20, "The moment all four glasses match, a bell rings, and you win."],
+        [22.82, 23.42, "Here's the catch."],
+        [24.02, 26.34, "After every turn, the table spins,"],
+        [26.82, 28.84, "so you never know where any glass moved."],
+        [29.48, 31.50, "What's the guaranteed way to ring the bell?"],
+        [32.34, 34.52, "Pause here and solve it. Comment your answer."],
+        [35.38, 38.06, "Most people guess randomly and hope the spin helps."],
+        [38.58, 39.02, "It won't."],
+        [39.36, 40.78, "You don't need to track the table."],
+        [41.20, 42.78, "You just need to force the pattern."],
+        [43.56, 44.10, "Turn one."],
+        [44.56, 45.86, "Pick any diagonal pair."],
+        [46.38, 47.40, "Make both face up."],
+        [47.84, 50.96, "If the bell doesn't ring, the other diagonal isn't all up."],
+        [51.70, 52.30, "Turn two."],
+        [52.82, 54.10, "Pick any adjacent pair."],
+        [54.56, 55.62, "Make both face up."],
+        [56.18, 59.32, "Every adjacent pair touches one glass from each diagonal."],
+        [59.76, 63.48, "So if the bell still hasn't rung, you force three up and one down."],
+        [64.34, 65.00, "Turn three."],
+        [65.52, 66.46, "Pick a diagonal pair."],
+        [66.98, 69.16, "If one is down, flip it up and you win."],
+        [69.70, 71.46, "If both are up, flip one down."],
+        [72.00, 74.44, "Now you've got two down, sitting side by side."],
+        [75.16, 75.88, "Turn four."],
+        [76.38, 78.22, "Pick an adjacent pair and flip both."],
+        [78.74, 80.90, "If they were the same, all four now match."],
+        [81.34, 84.04, "If they were different, the spin can't hide what's left."],
+        [84.48, 86.34, "Two down, diagonally opposite."],
+        [86.98, 87.84, "Turn five."],
+        [88.16, 90.12, "Pick a diagonal pair and flip both."],
+        [90.64, 92.22, "Either way, all four match."],
+        [92.84, 93.34, "Bell rings."],
+        [93.92, 95.64, "Five turns. Zero luck."],
+        [96.16, 96.78, "Follow for more."]
+      ];
+
+      // Pure easing helpers (100% deterministic for random HyperFrames seeks!)
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const p01 = (t, a, b) => clamp01((t - a) / (b - a));
+      const easeOut3 = (x) => 1 - Math.pow(1 - x, 3);
+      const easeOut4 = (x) => 1 - Math.pow(1 - x, 4);
+      const easeInOut3 = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const easeOutExpo = (x) => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+      const easeOutBack = (x, s = 1.7) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+
+      // Clean flip helper: scaleX 1->0, swap state at 0.5, 0->1
+      function applyFlip(glass, t, tStart, dur, fromState, toState) {
+        const u = p01(t, tStart, tStart + dur);
+        if (u <= 0) {
+          glass.setState(fromState);
+          glass.flip.setAttribute("transform", "scale(1, 1)");
+        } else if (u >= 1) {
+          glass.setState(toState);
+          glass.flip.setAttribute("transform", "scale(1, 1)");
+        } else if (u < 0.5) {
+          glass.setState(fromState);
+          const sx = Math.max(0.02, 1 - easeInOut3(u * 2));
+          glass.flip.setAttribute("transform", `scale(${sx.toFixed(3)}, 1)`);
+        } else {
+          glass.setState(toState);
+          const sx = Math.max(0.02, easeOutBack((u - 0.5) * 2, 1.4));
+          glass.flip.setAttribute("transform", `scale(${sx.toFixed(3)}, 1)`);
+        }
+      }
+
+      // Decaying shake offset
+      function shakeXY(t, tStart, dur = 0.26, amp = 10) {
+        const u = p01(t, tStart, tStart + dur);
+        if (u <= 0 || u >= 1) return [0, 0];
+        const env = (1 - u) * (1 - u) * amp;
+        return [Math.sin(u * 42) * env, Math.cos(u * 35) * env * 0.7];
+      }
+
+      // DOM refs
+      const captionPill = document.getElementById("caption-pill");
+      const headerBar = document.getElementById("header-bar");
+      const hookWrap = document.getElementById("hook-card-wrap");
+      const hookImg = document.getElementById("hook-img");
+      const branchLabels = document.getElementById("branch-labels");
+      const brLT = document.getElementById("br-left-title");
+      const brRT = document.getElementById("br-right-title");
+      const brLP = document.getElementById("br-left-pill");
+      const brRP = document.getElementById("br-right-pill");
+      const ruleRow = document.getElementById("rule-row");
+      const catchRow = document.getElementById("catch-row");
+      const pauseRow = document.getElementById("pause-row");
+      const pauseBox = document.getElementById("pause-pill-box");
+      const wrongRow = document.getElementById("wrong-row");
+      const wrongWrap = document.getElementById("wrong-wrap");
+      const strikeRandom = document.getElementById("strike-random");
+      const turnBar = document.getElementById("turn-bar");
+      const tcMain = document.getElementById("tc-main");
+      const tcSub = document.getElementById("tc-sub");
+      const finaleStamp = document.getElementById("finale-stamp");
+      const ctaLayer = document.getElementById("cta-layer");
+      const ctaBadge = document.getElementById("cta-badge");
+      const ctaAmbient = document.getElementById("cta-ambient");
+      const ctaPulse = document.getElementById("cta-pulse");
+      const inkFlash = document.getElementById("ink-flash");
+      const fadeOverlay = document.getElementById("fade-overlay");
+
+      function setTurnBar(activeIdx, allWin = false) {
+        for (let i = 1; i <= 5; i++) {
+          const el = document.getElementById(`td-${i}`);
+          el.className = "turn-dot" + (allWin ? " win" : i < activeIdx ? " done" : i === activeIdx ? " active" : "");
+        }
+      }
+
+      function resetAll(t) {
+        // Captions
+        let activeCap = "";
+        for (const [s, e, txt] of CAPTIONS) {
+          if (t >= s && t <= e) { activeCap = txt; break; }
+        }
+        captionPill.textContent = activeCap;
+        captionPill.style.opacity = activeCap ? "1" : "0";
+
+        headerBar.style.opacity = "1";
+        headerBar.style.transform = "translateY(0px)";
+        hookWrap.style.opacity = "0";
+        pos.style.opacity = "1";
+        pos.setAttribute("transform", "translate(540, 660)");
+        scale.setAttribute("transform", "scale(1)");
+        rotor.setAttribute("transform", "rotate(0)");
+        mainTable.rim.setAttribute("stroke-dashoffset", "0");
+        splitGroup.setAttribute("opacity", "0");
+        leftPos.setAttribute("transform", "translate(295, 650) scale(0.56)");
+        rightPos.setAttribute("transform", "translate(785, 650) scale(0.56)");
+        leftPos.setAttribute("opacity", "1");
+        rightPos.setAttribute("opacity", "1");
+        branchLabels.style.opacity = "0";
+        brLT.style.opacity = "1"; brRT.style.opacity = "1";
+        brLP.style.opacity = "1"; brRP.style.opacity = "1";
+        spinArrows.setAttribute("opacity", "0");
+        blindfold.setAttribute("opacity", "0");
+        randomZig.setAttribute("opacity", "0");
+        ambientRing.setAttribute("opacity", "0");
+        heroBell.g.setAttribute("opacity", "0");
+        heroBell.waves.setAttribute("opacity", "0");
+        leftBell.g.setAttribute("opacity", "0");
+        rightBell.g.setAttribute("opacity", "0");
+        pairLbl.setAttribute("opacity", "0");
+        mainTable.diagAHalo.setAttribute("opacity", "0");
+        mainTable.diagBHalo.setAttribute("opacity", "0");
+        mainTable.connDiagA.setAttribute("opacity", "0");
+        mainTable.connDiagB.setAttribute("opacity", "0");
+        mainTable.connAdjTop.setAttribute("opacity", "0");
+        mainTable.connAdjBot.setAttribute("opacity", "0");
+        mainTable.glasses.forEach((g) => {
+          g.setSel(false); g.setWin(false);
+          g.badge.setAttribute("opacity", "0");
+          g.flip.setAttribute("transform", "scale(1, 1)");
+          g.outer.setAttribute("opacity", "1");
+        });
+        leftMini.connDiagA.setAttribute("opacity", "0");
+        leftMini.connDiagB.setAttribute("opacity", "0");
+        leftMini.connAdjTop.setAttribute("opacity", "0");
+        leftMini.connAdjBot.setAttribute("opacity", "0");
+        leftMini.setWins(false);
+        leftMini.glasses.forEach((g) => { g.setSel(false); g.badge.setAttribute("opacity", "1"); g.flip.setAttribute("transform", "scale(1, 1)"); });
+        rightMini.connDiagA.setAttribute("opacity", "0");
+        rightMini.connDiagB.setAttribute("opacity", "0");
+        rightMini.connAdjTop.setAttribute("opacity", "0");
+        rightMini.connAdjBot.setAttribute("opacity", "0");
+        rightMini.setWins(false);
+        rightMini.glasses.forEach((g) => { g.setSel(false); g.badge.setAttribute("opacity", "1"); g.flip.setAttribute("transform", "scale(1, 1)"); });
+
+        ruleRow.style.opacity = "0";
+        catchRow.style.opacity = "0";
+        pauseRow.style.opacity = "0";
+        wrongRow.style.opacity = "0";
+        wrongWrap.style.opacity = "1";
+        strikeRandom.style.transform = "translateY(-50%) scaleX(0)";
+        turnBar.style.opacity = "0";
+        tcMain.style.opacity = "0";
+        tcSub.style.opacity = "0";
+        finaleStamp.style.opacity = "0";
+        ctaLayer.style.opacity = "0";
+        inkFlash.style.opacity = "0";
+        fadeOverlay.style.opacity = "0";
+      }
+
+      function render(t) {
+        resetAll(t);
+
+        // Subtle ink flash on key scene transitions
+        const flashes = [5.0, 22.8, 35.1, 43.4, 92.84];
+        for (const ft of flashes) {
+          if (t >= ft && t < ft + 0.14) {
+            inkFlash.style.opacity = (0.38 * (1 - (t - ft) / 0.14)).toFixed(3);
+          }
+        }
+
+        // ------------------------------------------------------------------
+        // SCENE 1 (0.00 - 5.00): Patrick Jane Hook + Ken Burns + Whip Exit
+        // ------------------------------------------------------------------
+        if (t < 5.0) {
+          headerBar.style.opacity = "0";
+          pos.style.opacity = "0";
+          hookWrap.style.opacity = "1";
+          const drop = easeOut4(p01(t, 0.0, 0.55));
+          const kb = 1.0 + 0.06 * easeInOut3(p01(t, 0.0, 4.7));
+          const exit = p01(t, 4.65, 5.0);
+          hookWrap.style.transform = `scale(${(1.12 - 0.12 * drop + exit * 0.18).toFixed(3)})`;
+          hookWrap.style.opacity = (1 - easeInOut3(exit)).toFixed(3);
+          hookImg.style.transform = `scale(${kb.toFixed(3)})`;
+        }
+        // ------------------------------------------------------------------
+        // SCENE 2 (5.00 - 12.90): Draw Table, Pop 4 Glasses, Blindfold
+        // ------------------------------------------------------------------
+        else if (t < 12.9) {
+          const drawU = easeOut3(p01(t, 5.05, 6.25));
+          mainTable.rim.setAttribute("stroke-dashoffset", (RIM_CIRC * (1 - drawU)).toFixed(1));
+          const cam = 1.0 + 0.045 * easeInOut3(p01(t, 5.0, 12.9));
+          scale.setAttribute("transform", `scale(${cam.toFixed(3)})`);
+          const initSt = ["D", "D", "U", "D"];
+          mainTable.glasses.forEach((g, i) => {
+            const gu = easeOutBack(p01(t, 6.1 + i * 0.14, 6.55 + i * 0.14), 1.6);
+            g.outer.setAttribute("opacity", p01(t, 6.1 + i * 0.14, 6.35 + i * 0.14).toFixed(3));
+            g.flip.setAttribute("transform", `scale(${gu.toFixed(3)})`);
+            g.setState(t >= 11.4 ? "?" : initSt[i]);
+            g.badge.setAttribute("opacity", (p01(t, 6.5 + i * 0.1, 6.9 + i * 0.1) * (t >= 11.4 ? 0.5 : 1)).toFixed(3));
+          });
+          if (t >= 11.0) {
+            const bf = easeOut3(p01(t, 11.0, 11.55));
+            blindfold.setAttribute("opacity", bf.toFixed(3));
+            blindfold.setAttribute("transform", `translate(0, ${(-370 + 28 * bf).toFixed(1)})`);
+          }
+        }
+        // ------------------------------------------------------------------
+        // SCENE 3 (12.90 - 22.60): Rules, Flip Demo & Green Bell Preview
+        // ------------------------------------------------------------------
+        else if (t < 22.6) {
+          const cam = 1.0 + 0.035 * Math.sin(p01(t, 12.9, 22.6) * Math.PI);
+          scale.setAttribute("transform", `scale(${cam.toFixed(3)})`);
+          mainTable.setStates(["D", "U", "U", "D"]);
+          mainTable.glasses.forEach((g) => g.badge.setAttribute("opacity", "1"));
+          mainTable.glasses[0].setSel(t >= 14.3 && t < 19.6, "#2563EB");
+          mainTable.glasses[1].setSel(t >= 14.3 && t < 19.6, "#2563EB");
+          // Crisp flip demo on glass 0 at 16.8s
+          applyFlip(mainTable.glasses[0], t, 16.75, 0.55, "D", "U");
+          ruleRow.style.opacity = easeOut3(p01(t, 13.4, 14.0)).toFixed(3);
+          if (t >= 19.8) {
+            mainTable.setStates(["U", "U", "U", "U"]);
+            mainTable.setWins(true);
+            const bp = easeOutBack(p01(t, 20.6, 21.1), 2.0);
+            heroBell.g.setAttribute("opacity", p01(t, 20.5, 20.8).toFixed(3));
+            heroBell.g.setAttribute("transform", `translate(0, 0) scale(${(1.48 * bp).toFixed(3)}) rotate(${(Math.sin((t - 20.6) * 28) * 9 * (1 - p01(t, 20.6, 21.6))).toFixed(1)})`);
+            heroBell.waves.setAttribute("opacity", (Math.sin((t - 20.7) * 14) > 0 ? 1 : 0.35).toFixed(2));
+          }
+        }
+        // ------------------------------------------------------------------
+        // SCENE 4 (22.60 - 32.00): The Catch — Turntable Spin + Shake!
+        // (Outer ? badges hidden during fast spin for clean readability!)
+        // ------------------------------------------------------------------
+        else if (t < 32.0) {
+          const [sx, sy] = shakeXY(t, 22.85, 0.25, 10);
+          pos.setAttribute("transform", `translate(${(540 + sx).toFixed(1)}, ${(660 + sy).toFixed(1)})`);
+          const spinU = easeOutExpo(p01(t, 24.4, 28.6));
+          const rock = Math.sin((t - 28.6) * 2.4) * 5 * (t > 28.6 ? 1 : 0);
+          rotor.setAttribute("transform", `rotate(${(spinU * 390 + rock).toFixed(1)})`);
+          const cam = 1.0 + 0.04 * Math.sin(p01(t, 22.6, 32.0) * Math.PI);
+          scale.setAttribute("transform", `scale(${cam.toFixed(3)})`);
+          mainTable.setStates(["?", "?", "?", "?"]);
+          mainTable.glasses.forEach((g) => g.badge.setAttribute("opacity", "0")); // hide outer ? during spin
+          spinArrows.setAttribute("opacity", easeOut3(p01(t, 23.6, 24.3)).toFixed(3));
+          spinArrows.setAttribute("transform", `rotate(${((t - 23.6) * 18).toFixed(1)})`);
+          catchRow.style.opacity = easeOut3(p01(t, 23.1, 23.7)).toFixed(3);
+        }
+        // ------------------------------------------------------------------
+        // SCENE 5 (32.00 - 35.10): Mid-Pause CTA (Comment Bait ONLY — NO Follow!)
+        // ------------------------------------------------------------------
+        else if (t < 35.1) {
+          const pulseU = ((t - 32.0) % 1.4) / 1.4;
+          scale.setAttribute("transform", `scale(${(0.84 + 0.03 * Math.sin(t * 2.2)).toFixed(3)})`);
+          rotor.setAttribute("transform", `rotate(${((t - 32.0) * 14).toFixed(1)})`);
+          mainTable.setStates(["?", "?", "?", "?"]);
+          spinArrows.setAttribute("opacity", "0.4");
+          ambientRing.setAttribute("opacity", ((1 - pulseU) * 0.55).toFixed(3));
+          ambientRing.setAttribute("r", (270 + pulseU * 58).toFixed(1));
+          pauseRow.style.opacity = "1";
+          pauseBox.style.transform = `scale(${(1.0 + 0.035 * Math.sin((t - 32.0) * 4.2)).toFixed(3)})`;
+        }
+        // ------------------------------------------------------------------
+        // SCENE 6 (35.10 - 43.30): Wrong Intuition Dismissal + Force Pattern
+        // ------------------------------------------------------------------
+        else if (t < 43.3) {
+          const [sx, sy] = shakeXY(t, 38.58, 0.24, 9);
+          pos.setAttribute("transform", `translate(${(540 + sx).toFixed(1)}, ${(660 + sy).toFixed(1)})`);
+          const cam = 1.0 + 0.035 * easeInOut3(p01(t, 35.1, 43.3));
+          scale.setAttribute("transform", `scale(${cam.toFixed(3)})`);
+          mainTable.setStates(["?", "?", "?", "?"]);
+          if (t < 41.2) {
+            const stU = easeInOut3(p01(t, 38.55, 38.92));
+            randomZig.setAttribute("opacity", (0.9 - 0.6 * stU).toFixed(3));
+            wrongRow.style.opacity = "1";
+            strikeRandom.style.transform = `translateY(-50%) scaleX(${stU.toFixed(3)})`;
+            wrongWrap.style.opacity = (1 - 0.7 * stU).toFixed(3);
+          } else {
+            turnBar.style.opacity = easeOut3(p01(t, 41.2, 41.7)).toFixed(3);
+            setTurnBar(1);
+            tcMain.textContent = "Force the Pattern";
+            tcMain.style.opacity = easeOut3(p01(t, 41.35, 41.8)).toFixed(3);
+          }
+        }
+        // ------------------------------------------------------------------
+        // SCENE 7 (43.30 - 51.40): TURN 1 — Diagonal -> Both UP
+        // ------------------------------------------------------------------
+        else if (t < 51.4) {
+          const spinU = t >= 50.1 ? easeOutExpo(p01(t, 50.1, 51.35)) : 0;
+          rotor.setAttribute("transform", `rotate(${(spinU * 270).toFixed(1)})`);
+          const cam = 1.0 + 0.03 * Math.sin(p01(t, 43.3, 51.4) * Math.PI);
+          scale.setAttribute("transform", `scale(${cam.toFixed(3)})`);
+          mainTable.setStates(["D", "D", "D", "D"]);
+          mainTable.glasses.forEach((g) => g.badge.setAttribute("opacity", (1 - spinU).toFixed(3)));
+          applyFlip(mainTable.glasses[0], t, 46.2, 0.5, "D", "U");
+          applyFlip(mainTable.glasses[2], t, 46.5, 0.5, "D", "U");
+          mainTable.connDiagA.setAttribute("opacity", easeOut3(p01(t, 44.7, 45.2)).toFixed(3));
+          mainTable.glasses[0].setSel(t >= 44.6 && t < 50.1, "#2563EB");
+          mainTable.glasses[2].setSel(t >= 44.6 && t < 50.1, "#2563EB");
+          pairLbl.textContent = "DIAGONAL";
+          pairLbl.setAttribute("opacity", (t < 50.1 ? easeOut3(p01(t, 44.6, 45.1)) : 0).toFixed(3));
+          if (t >= 48.0) {
+            const p = 0.65 + 0.35 * Math.sin((t - 48.0) * 6);
+            mainTable.connDiagB.setAttribute("opacity", (t < 50.1 ? p : 0).toFixed(3));
+          }
+          turnBar.style.opacity = "1";
+          setTurnBar(1);
+          tcMain.textContent = "T1: Diagonal → Both U";
+          tcMain.style.opacity = "1";
+          tcSub.textContent = "NOT BOTH U (≥ 1 D on other diagonal)";
+          tcSub.className = "turn-sub crimson";
+          tcSub.style.opacity = easeOut3(p01(t, 48.1, 48.6)).toFixed(3);
+        }
+        // ------------------------------------------------------------------
+        // SCENE 8 (51.40 - 64.00): TURN 2 — Adjacent -> Forces 3U, 1D
+        // ------------------------------------------------------------------
+        else if (t < 64.0) {
+          const spinU = t >= 62.6 ? easeOutExpo(p01(t, 62.6, 63.95)) : 0;
+          rotor.setAttribute("transform", `rotate(${(spinU * 225).toFixed(1)})`);
+          const cam = 1.0 + 0.032 * Math.sin(p01(t, 51.4, 64.0) * Math.PI);
+          scale.setAttribute("transform", `scale(${cam.toFixed(3)})`);
+          mainTable.setStates(["U", "D", "U", "D"]);
+          mainTable.glasses.forEach((g) => g.badge.setAttribute("opacity", (1 - spinU).toFixed(3)));
+          mainTable.diagAHalo.setAttribute("opacity", (t >= 56.0 && t < 62.6 ? 0.9 * (0.75 + 0.25 * Math.sin(t * 4)) : 0).toFixed(3));
+          mainTable.diagBHalo.setAttribute("opacity", (t >= 56.4 && t < 62.6 ? 0.9 * (0.75 + 0.25 * Math.sin(t * 4 + 1.5)) : 0).toFixed(3));
+          mainTable.connAdjTop.setAttribute("opacity", (t < 62.6 ? easeOut3(p01(t, 53.0, 53.5)) : 0).toFixed(3));
+          applyFlip(mainTable.glasses[1], t, 54.6, 0.55, "D", "U");
+          mainTable.glasses[0].setSel(t >= 53.0 && t < 62.6, "#2563EB");
+          mainTable.glasses[1].setSel(t >= 53.0 && t < 62.6, "#2563EB");
+          pairLbl.textContent = "ADJACENT";
+          pairLbl.setAttribute("opacity", (t < 62.6 ? easeOut3(p01(t, 53.0, 53.5)) : 0).toFixed(3));
+          turnBar.style.opacity = "1";
+          setTurnBar(2);
+          tcMain.textContent = "T2: Adjacent → Both U";
+          tcMain.style.opacity = "1";
+          tcSub.textContent = "FORCED STATE: 3 U · 1 D  (if no bell)";
+          tcSub.className = "turn-sub cobalt";
+          tcSub.style.opacity = easeOut3(p01(t, 60.2, 60.8)).toFixed(3);
+        }
+        // ------------------------------------------------------------------
+        // SCENE 9 (64.00 - 74.90): TURN 3 — Split Branch (Win OR 2D Adjacent)
+        // ------------------------------------------------------------------
+        else if (t < 74.9) {
+          pos.style.opacity = "0";
+          splitGroup.setAttribute("opacity", "1");
+          branchLabels.style.opacity = "1";
+          const pop = easeOut3(p01(t, 64.2, 64.8));
+          const focusB = easeInOut3(p01(t, 69.8, 70.6));
+          leftPos.setAttribute("opacity", (pop * (1 - 0.62 * focusB)).toFixed(3));
+          rightPos.setAttribute("opacity", pop.toFixed(3));
+          brLT.style.opacity = (pop * (1 - 0.62 * focusB)).toFixed(3);
+          brLP.style.opacity = (pop * (1 - 0.62 * focusB)).toFixed(3);
+          const breathe = 0.56 + 0.018 * Math.sin((t - 64.0) * 2.8);
+          leftPos.setAttribute("transform", `translate(295, 650) scale(${breathe.toFixed(3)})`);
+          rightPos.setAttribute("transform", `translate(785, 650) scale(${(breathe + 0.03 * focusB).toFixed(3)})`);
+
+          // Case A: Caught D -> flip TR(D)->U -> WIN 4U
+          leftMini.setStates(["U", "D", "U", "U"]);
+          applyFlip(leftMini.glasses[1], t, 67.8, 0.45, "D", "U");
+          leftMini.connDiagB.setAttribute("stroke", "#15803D");
+          leftMini.connDiagB.setAttribute("opacity", "1");
+          leftMini.setWins(t >= 68.25);
+          leftBell.g.setAttribute("opacity", t >= 68.3 ? "1" : "0");
+          brLT.textContent = "CASE A: Caught D";
+          brLP.textContent = "WIN (4 U)";
+          brLP.className = "br-pill green";
+
+          // Case B: Both U -> flip TL(U)->D -> 2D ADJACENT (TL=D, BL=D!)
+          rightMini.setStates(["U", "U", "U", "D"]);
+          applyFlip(rightMini.glasses[0], t, 70.6, 0.45, "U", "D");
+          rightMini.connDiagA.setAttribute("opacity", "0.55");
+          rightMini.glasses[0].setSel(t >= 71.2, "#D97706");
+          rightMini.glasses[3].setSel(t >= 71.2, "#D97706");
+          brRT.textContent = "CASE B: Both U";
+          brRP.textContent = "FORCED: 2D ADJACENT";
+          brRP.className = "br-pill amber";
+
+          turnBar.style.opacity = "1";
+          setTurnBar(3);
+          tcMain.textContent = "T3: Diagonal → Flip 1";
+          tcMain.style.opacity = "1";
+          tcSub.textContent = "Win OR 2D sitting side by side";
+          tcSub.className = "turn-sub amber";
+          tcSub.style.opacity = "1";
+        }
+        // ------------------------------------------------------------------
+        // SCENE 10 (74.90 - 86.70): TURN 4 — Split Branch (Win OR 2D DIAGONAL!)
+        // EXACT LOCK: Case B = ["U", "D", "U", "D"] (2U opposite, 2D opposite)
+        // ------------------------------------------------------------------
+        else if (t < 86.7) {
+          pos.style.opacity = "0";
+          splitGroup.setAttribute("opacity", "1");
+          branchLabels.style.opacity = "1";
+          const pop = easeOut3(p01(t, 75.1, 75.7));
+          const focusB = easeInOut3(p01(t, 81.4, 82.2));
+          leftPos.setAttribute("opacity", (pop * (1 - 0.62 * focusB)).toFixed(3));
+          rightPos.setAttribute("opacity", pop.toFixed(3));
+          brLT.style.opacity = (pop * (1 - 0.62 * focusB)).toFixed(3);
+          brLP.style.opacity = (pop * (1 - 0.62 * focusB)).toFixed(3);
+          const breathe = 0.56 + 0.018 * Math.sin((t - 75.0) * 2.8);
+          leftPos.setAttribute("transform", `translate(295, 650) scale(${breathe.toFixed(3)})`);
+          rightPos.setAttribute("transform", `translate(785, 650) scale(${(breathe + 0.03 * focusB).toFixed(3)})`);
+
+          // Case A: Same pair (D+D left edge -> flip both -> 4U WIN)
+          leftMini.setStates(["D", "U", "U", "D"]);
+          applyFlip(leftMini.glasses[0], t, 78.9, 0.45, "D", "U");
+          applyFlip(leftMini.glasses[3], t, 78.9, 0.45, "D", "U");
+          leftMini.setWins(t >= 79.35);
+          leftBell.g.setAttribute("opacity", t >= 79.4 ? "1" : "0");
+          brLT.textContent = "CASE A: Same (UU/DD)";
+          brLP.textContent = "WIN (ALL MATCH)";
+          brLP.className = "br-pill green";
+
+          // Case B: Different pair (TL=D, TR=U -> flip BOTH -> TL=U, TR=D, BR=U, BL=D!)
+          rightMini.setStates(["D", "U", "U", "D"]);
+          applyFlip(rightMini.glasses[0], t, 81.9, 0.45, "D", "U");
+          applyFlip(rightMini.glasses[1], t, 81.9, 0.45, "U", "D");
+          rightMini.connAdjTop.setAttribute("opacity", "0.45");
+          rightMini.connDiagB.setAttribute("stroke", "#D97706");
+          rightMini.connDiagB.setAttribute("opacity", easeOut3(p01(t, 83.2, 83.7)).toFixed(3));
+          rightMini.glasses[1].setSel(t >= 83.2, "#D97706");
+          rightMini.glasses[3].setSel(t >= 83.2, "#D97706");
+          brRT.textContent = "CASE B: Diff (1U + 1D)";
+          brRP.textContent = "FORCED: 2D DIAGONAL";
+          brRP.className = "br-pill cobalt";
+
+          turnBar.style.opacity = "1";
+          setTurnBar(4);
+          tcMain.textContent = "T4: Adjacent → Flip Both";
+          tcMain.style.opacity = "1";
+          tcSub.textContent = "2U opposite & 2D opposite";
+          tcSub.className = "turn-sub cobalt";
+          tcSub.style.opacity = "1";
+        }
+        // ------------------------------------------------------------------
+        // SCENE 11 (86.70 - 95.90): TURN 5 — GUARANTEED WIN + BELL!
+        // ------------------------------------------------------------------
+        else if (t < 95.9) {
+          turnBar.style.opacity = "1";
+          setTurnBar(5, true);
+          if (t < 91.2) {
+            pos.style.opacity = "0";
+            splitGroup.setAttribute("opacity", "1");
+            branchLabels.style.opacity = "1";
+            const breathe = 0.56 + 0.02 * Math.sin((t - 86.7) * 3.0);
+            leftPos.setAttribute("transform", `translate(295, 650) scale(${breathe.toFixed(3)})`);
+            rightPos.setAttribute("transform", `translate(785, 650) scale(${breathe.toFixed(3)})`);
+            leftMini.setStates(["U", "D", "U", "D"]);
+            applyFlip(leftMini.glasses[1], t, 89.2, 0.45, "D", "U");
+            applyFlip(leftMini.glasses[3], t, 89.2, 0.45, "D", "U");
+            leftMini.connDiagB.setAttribute("stroke", "#15803D");
+            leftMini.connDiagB.setAttribute("opacity", "1");
+            leftMini.setWins(t >= 89.65);
+            leftBell.g.setAttribute("opacity", t >= 89.7 ? "1" : "0");
+            brLT.textContent = "Pick D + D → Flip";
+            brLP.textContent = "ALL 4 U (WIN!)";
+            brLP.className = "br-pill green";
+
+            rightMini.setStates(["U", "D", "U", "D"]);
+            applyFlip(rightMini.glasses[0], t, 89.2, 0.45, "U", "D");
+            applyFlip(rightMini.glasses[2], t, 89.2, 0.45, "U", "D");
+            rightMini.connDiagA.setAttribute("stroke", "#15803D");
+            rightMini.connDiagA.setAttribute("opacity", "1");
+            rightMini.setWins(t >= 89.65);
+            rightBell.g.setAttribute("opacity", t >= 89.7 ? "1" : "0");
+            brRT.textContent = "Pick U + U → Flip";
+            brRP.textContent = "ALL 4 D (WIN!)";
+            brRP.className = "br-pill green";
+          } else {
+            const winU = easeOutBack(p01(t, 91.2, 91.8), 1.4);
+            const pulseU = ((t - 92.84) % 1.1) / 1.1;
+            scale.setAttribute("transform", `scale(${(0.95 + 0.05 * winU + 0.025 * Math.sin((t - 91.2) * 3.5)).toFixed(3)})`);
+            mainTable.setStates(["U", "U", "U", "U"]);
+            mainTable.glasses.forEach((g) => g.badge.setAttribute("opacity", "1"));
+            mainTable.setWins(true);
+            heroBell.g.setAttribute("opacity", "1");
+            heroBell.g.setAttribute("transform", `translate(0, 0) scale(${(1.48 * easeOutBack(p01(t, 92.6, 93.1), 2.0)).toFixed(3)}) rotate(${(Math.sin((t - 92.84) * 30) * 10 * (1 - p01(t, 92.84, 93.9))).toFixed(1)})`);
+            heroBell.waves.setAttribute("opacity", "1");
+            if (t >= 92.84) {
+              ambientRing.setAttribute("stroke", "#15803D");
+              ambientRing.setAttribute("opacity", ((1 - pulseU) * 0.7).toFixed(3));
+              ambientRing.setAttribute("r", (270 + pulseU * 75).toFixed(1));
+            }
+            finaleStamp.style.opacity = easeOut3(p01(t, 93.8, 94.3)).toFixed(3);
+          }
+          tcMain.textContent = "T5: Diagonal → Flip Both";
+          tcMain.style.opacity = "1";
+        }
+        // ------------------------------------------------------------------
+        // SCENE 12 (95.90 - 97.15): CLOSING CTA (@still_outsmarted)
+        // ------------------------------------------------------------------
+        else {
+          headerBar.style.opacity = "0";
+          pos.style.opacity = "0";
+          const enter = easeOutBack(p01(t, 95.9, 96.25), 1.4);
+          ctaLayer.style.opacity = p01(t, 95.9, 96.15).toFixed(3);
+          ctaLayer.style.transform = `scale(${(0.88 + 0.12 * enter).toFixed(3)})`;
+          const pulseU = ((t - 95.9) % 1.4) / 1.4;
+          ctaAmbient.style.opacity = ((1 - pulseU) * 0.65).toFixed(3);
+          ctaAmbient.style.transform = `scale(${(1 + pulseU * 0.45).toFixed(3)})`;
+          if (t >= 96.2) {
+            ctaBadge.textContent = "✓";
+            ctaBadge.style.backgroundColor = "#15803D";
+            ctaPulse.style.opacity = ((1 - p01(t, 96.2, 96.85)) * 0.9).toFixed(3);
+            ctaPulse.style.transform = `scale(${(1 + p01(t, 96.2, 96.85) * 0.48).toFixed(3)})`;
+          } else {
+            ctaBadge.textContent = "+";
+            ctaBadge.style.backgroundColor = "#DC2626";
+            ctaPulse.style.opacity = "0";
+          }
+          if (t >= 96.8) {
+            fadeOverlay.style.opacity = p01(t, 96.8, 97.15).toFixed(3);
+          }
+        }
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: function () { render(tl.time()); }
+      });
+      tl.to({}, { duration: 97.15 }, 0);
+
+      window.__seekTo = function (t) {
+        tl.seek(t, false);
+        render(t);
+      };
+      window.__timelines = window.__timelines || {};
+      window.__timelines["puzzle-02-4glasses"] = tl;
+      window.__hf = { duration: 97.15, fps: 30, seek: window.__seekTo, timeline: tl };
+
+      window.__seekTo(0);
+    })();
+  </script>
+</body>
+</html>

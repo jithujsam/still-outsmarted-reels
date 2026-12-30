@@ -1,0 +1,27 @@
+/* ============================================================================
+ * White Paper + Black Pencil Theme Tokens
+ * Reusable across Puzzles 01, 18, 25, 26, 27
+ * ============================================================================ */
+
+:root,
+[data-theme="paper-pencil"] {
+  --paper: #F7F4EE;
+  --paper-edge: #ECE6D9;
+  --card-bg: #FDFBF7;
+  --ink: #1C1D20;
+  --ink-muted: #5C5E66;
+  --ink-faint: rgba(28, 29, 32, 0.22);
+  --amber: #D97706;
+  --amber-soft: rgba(217, 119, 6, 0.16);
+  --crimson: #DC2626;
+  --crimson-soft: rgba(220, 38, 38, 0.14);
+  --cobalt: #2563EB;
+  --cobalt-soft: rgba(37, 99, 235, 0.12);
+  --green: #15803D;
+  --green-soft: rgba(21, 128, 61, 0.13);
+  --impact-bg: #0A0A0C;
+  --impact-ink: #F7F4EE;
+  --font-serif: "EB Garamond", "Liberation Serif", Georgia, serif;
+  --font-sans: "Inter", "Liberation Sans", sans-serif;
+  --font-mono: "JetBrains Mono", "Liberation Mono", monospace;
+}

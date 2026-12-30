@@ -5,3 +5,7 @@
 *.m4a
 .DS_Store
 __pycache__/
+.env
+.env.*
+# Local secrets written by `elevenlabs onboard`
+/.env
