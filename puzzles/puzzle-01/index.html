@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Puzzle 01: Russian Roulette — White Paper &amp; Black Pencil</title>
+  <link rel="stylesheet" href="./theme.css" />
+  <link rel="stylesheet" href="./layout.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    .math-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+
+    /* Scene 4: Option Fork */
+    #fork-panel { top: 68px; gap: 30px; }
+    .option-pill {
+      padding: 20px 38px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 2.8px solid var(--ink);
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 3px 4px 0 rgba(28, 29, 32, 0.14);
+    }
+    .option-pill.cobalt { color: var(--cobalt); border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .option-pill.amber  { color: var(--amber);  border-color: var(--amber);  background: var(--amber-soft); }
+    .fork-or { font-family: var(--font-serif); font-style: italic; font-size: 34px; color: var(--ink-muted); }
+
+    /* Scene 6: Wrong Intuition */
+    #intuition-panel { top: 44px; flex-direction: column; gap: 16px; }
+    .eq-sub {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .eq-big-flex {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--font-serif);
+      font-size: 68px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Scene 7/8: Status Pill ("first shot: click") */
+    #status-line { top: 10px; }
+    .status-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 32px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 2.4px solid var(--green);
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.04em;
+    }
+    #click-strike {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 5px;
+      background: var(--crimson);
+      border-radius: 3px;
+      transform-origin: left center;
+    }
+
+    /* Scene 8: Option 1 */
+    #opt1-panel { top: 112px; flex-direction: column; gap: 18px; }
+    .opt-tag {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 24px;
+      border-radius: 999px;
+    }
+    .opt-tag.cobalt { color: var(--cobalt); background: var(--cobalt-soft); border: 2px solid var(--cobalt); }
+    .opt-tag.amber  { color: var(--amber);  background: var(--amber-soft);  border: 2px solid var(--amber); }
+    .eq-med-flex {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-serif);
+      font-size: 52px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Scene 9: Option 2 + Case Table (NO empty box before 1:37!) */
+    #opt1-summary {
+      top: 0px;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      border: 1.5px solid var(--cobalt);
+      padding: 6px 20px;
+      border-radius: 999px;
+      width: fit-content;
+      margin: 0 auto;
+    }
+    #opt2-panel { top: 56px; flex-direction: column; gap: 14px; }
+    #case-table {
+      width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 2.2px solid var(--ink);
+      border-radius: 18px;
+      padding: 16px 26px;
+      box-shadow: 4px 5px 0 rgba(28, 29, 32, 0.12);
+      opacity: 0;
+    }
+    .case-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--ink);
+      opacity: 0;
+    }
+    .outcome-empty { color: var(--ink-muted); font-weight: 400; }
+    .outcome-bullet { color: var(--crimson); font-weight: 700; }
+    #row-6-box {
+      position: absolute;
+      inset: -2px;
+      border: 3.5px solid var(--crimson);
+      background: rgba(220, 38, 38, 0.06);
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #p-quarter {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-serif);
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--amber);
+      opacity: 0;
+    }
+
+    /* Scene 10: Final Verdict */
+    #verdict-panel { top: 38px; gap: 40px; align-items: center; }
+    .verdict-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 26px 46px;
+      border-radius: 22px;
+      background: var(--card-bg);
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 6px 0 rgba(28, 29, 32, 0.12);
+    }
+    .verdict-frac {
+      font-family: var(--font-serif);
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .verdict-label {
+      font-family: var(--font-mono);
+      font-size: 23px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    #verdict-win-box {
+      position: absolute;
+      inset: -6px;
+      border: 5px solid var(--amber);
+      border-radius: 26px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #verdict-lt {
+      font-family: var(--font-serif);
+      font-size: 92px;
+      font-weight: 700;
+      color: var(--ink);
+      opacity: 0;
+    }
+
+    /* Scenes 5 & 11: Minimal Pencil Avatar CTA */
+    .cta-box {
+      position: relative;
+      top: -190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+    }
+    .cta-ring {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 4px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 4px 6px 0 rgba(28, 29, 32, 0.12);
+    }
+    .cta-pulse {
+      position: absolute;
+      inset: -14px;
+      border-radius: 999px;
+      border: 3.5px solid var(--green);
+      opacity: 0;
+    }
+    .cta-ambient {
+      position: absolute;
+      inset: -10px;
+      border-radius: 999px;
+      border: 2.2px solid var(--ink);
+      opacity: 0;
+    }
+    .cta-badge {
+      position: absolute;
+      bottom: -24px;
+      width: 74px;
+      height: 74px;
+      border-radius: 999px;
+      background: var(--crimson);
+      border: 4px solid var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 44px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .cta-text {
+      font-family: var(--font-serif);
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas"
+       data-theme="paper-pencil"
+       data-composition-id="puzzle-01-pencil"
+       data-width="1080"
+       data-height="1920"
+       data-duration="138.62"
+       data-fps="30">
+
+    <!-- Subtle drafting dot grid + organic paper grain (<= 8% opacity) -->
+    <svg id="paper-texture" width="1080" height="1920" viewBox="0 0 1080 1920">
+      <defs>
+        <pattern id="draft-dots" width="44" height="44" patternUnits="userSpaceOnUse">
+          <circle cx="22" cy="22" r="1.15" fill="#1C1D20" opacity="0.075" />
+        </pattern>
+        <filter id="grain-filter">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+      </defs>
+      <rect width="1080" height="1920" fill="url(#draft-dots)" />
+      <rect width="1080" height="1920" filter="url(#grain-filter)" opacity="0.038" />
+    </svg>
+
+    <!-- Band 1: Header Block (Y: 90 - 225 px) -->
+    <header id="header-bar">
+      <div class="puzzle-badge">PUZZLE 01</div>
+      <h1 class="puzzle-title">RUSSIAN ROULETTE</h1>
+    </header>
+
+    <!-- Band 2: Hero Diagram Stage -->
+    <svg id="hero-stage" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+
+    <!-- Band 3: Math & Logic Panel (Y: 1030 - 1500 px) -->
+    <section id="math-panel">
+      <!-- Scene 4: Option Fork -->
+      <div id="fork-panel" class="math-row">
+        <div id="fork-left" class="option-pill cobalt">spin again</div>
+        <div id="fork-or" class="fork-or">or</div>
+        <div id="fork-right" class="option-pill amber">leave it</div>
+      </div>
+
+      <!-- Scene 6: Wrong Intuition -->
+      <div id="intuition-panel" class="math-row">
+        <div class="eq-sub">wrong intuition</div>
+        <div class="eq-big-flex tabular">
+          <span class="frac-stack"><span class="num" id="i-n1">2</span><span class="bar" id="i-b1"></span><span class="den" id="i-d1">6</span></span>
+          <span id="i-eq">=</span>
+          <span class="frac-stack"><span class="num" id="i-n2">1</span><span class="bar" id="i-b2"></span><span class="den" id="i-d2">3</span></span>
+        </div>
+      </div>
+
+      <!-- Scene 7 & 8: Status line -->
+      <div id="status-line" class="math-row">
+        <div id="status-wrap" class="status-wrap">
+          <span>first shot: click</span>
+          <div id="click-strike"></div>
+        </div>
+      </div>
+
+      <!-- Scene 8: Option 1 -->
+      <div id="opt1-panel" class="math-row">
+        <div class="opt-tag cobalt">Option 1: spin again</div>
+        <div class="eq-med-flex tabular">
+          <span>P(die) =</span>
+          <span class="frac-stack"><span class="num">2</span><span class="bar"></span><span class="den">6</span></span>
+          <span>=</span>
+          <span class="frac-stack"><span class="num">1</span><span class="bar"></span><span class="den">3</span></span>
+        </div>
+      </div>
+
+      <!-- Scene 9: Option 1 summary + Option 2 Table -->
+      <div id="opt1-summary" class="math-row">spin again: 1/3</div>
+      <div id="opt2-panel" class="math-row">
+        <div class="opt-tag amber">Option 2: don't spin</div>
+        <div id="case-table">
+          <div id="row-3" class="case-row">
+            <span>3 &rarr; 4</span>
+            <span class="outcome-empty">empty</span>
+          </div>
+          <div id="row-4" class="case-row">
+            <span>4 &rarr; 5</span>
+            <span class="outcome-empty">empty</span>
+          </div>
+          <div id="row-5" class="case-row">
+            <span>5 &rarr; 6</span>
+            <span class="outcome-empty">empty</span>
+          </div>
+          <div id="row-6" class="case-row">
+            <span>6 &rarr; 1</span>
+            <span class="outcome-bullet">bullet</span>
+            <div id="row-6-box"></div>
+          </div>
+        </div>
+        <div id="p-quarter" class="tabular">
+          <span id="pq-label">P(die) =</span>
+          <span class="frac-stack">
+            <span class="num" id="pq-num">1</span>
+            <span class="bar" id="pq-bar"></span>
+            <span class="den" id="pq-den">4</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Scene 10: Final Verdict -->
+      <div id="verdict-panel" class="math-row">
+        <div id="verdict-left" class="verdict-card">
+          <div class="verdict-frac tabular" style="color: var(--amber);">
+            <span class="frac-stack"><span class="num">1</span><span class="bar"></span><span class="den">4</span></span>
+          </div>
+          <div class="verdict-label" style="color: var(--amber);">don't spin</div>
+          <div id="verdict-win-box"></div>
+        </div>
+        <div id="verdict-lt">&lt;</div>
+        <div id="verdict-right" class="verdict-card" style="opacity: 0.52;">
+          <div class="verdict-frac tabular" style="color: var(--cobalt);">
+            <span class="frac-stack"><span class="num">1</span><span class="bar"></span><span class="den">3</span></span>
+          </div>
+          <div class="verdict-label" style="color: var(--cobalt);">spin again</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Subtitle Bar (Y: 1580 - 1740 px) -->
+    <footer id="caption-zone">
+      <div id="caption-pill"></div>
+    </footer>
+
+    <!-- Scenes 5 & 11: still_outsmarted Logo CTA -->
+    <div id="cta-layer">
+      <div class="cta-box">
+        <div class="cta-ring" id="cta-ring" style="overflow: visible;">
+          <div class="cta-ambient" id="cta-ambient"></div>
+          <div class="cta-pulse" id="cta-pulse"></div>
+          <img src="./logo.png" alt="still_outsmarted" style="width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display: block;" />
+          <div class="cta-badge" id="cta-badge">+</div>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--ink); letter-spacing: 0.03em; margin-top: 12px;">@still_outsmarted</div>
+        <div class="cta-text" id="cta-text" style="font-size: 36px; margin-top: -22px; color: var(--ink-muted);">Follow for more puzzles</div>
+      </div>
+    </div>
+
+    <!-- Pure matte black impact click screen (0:17.34 - 0:18.25) -->
+    <div id="impact-screen">
+      <div id="impact-content">
+        <div id="impact-ring"></div>
+        <div id="impact-text">Click.</div>
+      </div>
+    </div>
+
+    <!-- Closing fade to warm paper #F7F4EE -->
+    <div id="fade-overlay"></div>
+  </div>
+
+  <script src="./primitives.js"></script>
+  <script>
+    (function () {
+      const svg = document.getElementById("hero-stage");
+      const cyl = window.PencilCylinder.build(svg);
+      const captionPill = document.getElementById("caption-pill");
+
+      const CAPTIONS = [
+        [0.00, 3.68, "If you can solve this puzzle, you might be smart enough to land a job at Jane Street."],
+        [4.16, 8.46, "A man loads two bullets into a six-shot revolver."],
+        [9.10, 11.84, "He puts them in two chambers right next to each other."],
+        [12.38, 13.62, "Then he spins the cylinder."],
+        [14.10, 16.16, "He points it at you and pulls the trigger."],
+        [17.34, 18.20, "Click."],
+        [18.58, 20.30, "Empty. You're still alive."],
+        [20.84, 22.90, "He says he'll pull exactly one more time."],
+        [23.74, 25.96, "But first, he offers you a choice."],
+        [25.96, 30.72, "He can spin the cylinder again, or leave it just as it is and pull."],
+        [31.98, 34.74, "So the question is, which do you pick?"],
+        [35.86, 38.70, "Try solving it yourself first, and put your answer in the comments."],
+        [39.26, 40.90, "Make sure you follow for more videos like this."],
+        [41.70, 43.74, "Your first thought might have been that it doesn't matter."],
+        [44.28, 45.94, "Two bullets, six chambers."],
+        [46.52, 50.64, "That's 2 in 6, or 1 in 3, either way."],
+        [51.44, 53.02, "But that ignores the click."],
+        [53.66, 54.90, "The click is information."],
+        [56.02, 58.90, "Number the chambers 1 to 6 around the cylinder."],
+        [59.90, 61.12, "The bullets are in 1 and 2."],
+        [61.94, 65.24, "The rest — 3, 4, 5, and 6 — are empty."],
+        [66.16, 68.24, "Option 1: he spins again."],
+        [68.78, 71.36, "A spin is equally likely to land on any of the six."],
+        [72.04, 76.92, "Two have bullets, so the chance you die is 2 in 6, or 1 in 3."],
+        [77.54, 79.40, "Spinning erases what the click told us."],
+        [80.12, 82.16, "Option 2: he doesn't spin."],
+        [82.84, 85.84, "The first shot clicked, so it came from one of the four empty chambers."],
+        [86.60, 90.66, "3, 4, 5, or 6 — each equally likely."],
+        [91.26, 96.08, "After a shot, the cylinder advances by one chamber."],
+        [96.68, 99.36, "If it was 3, the next is 4 — empty."],
+        [99.86, 102.96, "If it was 4, the next is 5 — empty."],
+        [103.44, 106.06, "If it was 5, the next is 6 — empty."],
+        [106.06, 110.04, "If it was 6, the next is 1 — a bullet."],
+        [110.94, 113.60, "So only one of the four cases ends with a bullet."],
+        [114.18, 116.70, "The chance you die without spinning is 1 in 4."],
+        [117.38, 119.32, "That's because the bullets sit next to each other."],
+        [119.88, 122.12, "So the four empty chambers sit next to each other too."],
+        [122.56, 125.90, "Only the last empty chamber in that row has a bullet right after it."],
+        [126.60, 128.96, "And 1 in 4 is smaller than 1 in 3."],
+        [129.56, 131.92, "So the answer is: tell him not to spin."],
+        [132.86, 138.18, "If you enjoyed this puzzle, like and drop a follow for more videos."]
+      ];
+
+      function updateCaptions(t) {
+        // Hide bottom caption during the black impact "Click." frame so the frame stays pure
+        if (t >= 17.30 && t <= 18.28) {
+          captionPill.style.opacity = "0";
+          return;
+        }
+        let active = "";
+        for (let i = 0; i < CAPTIONS.length; i++) {
+          if (t >= CAPTIONS[i][0] && t <= CAPTIONS[i][1]) {
+            active = CAPTIONS[i][2];
+            break;
+          }
+        }
+        if (active) {
+          captionPill.textContent = active;
+          captionPill.style.opacity = "1";
+        } else {
+          captionPill.style.opacity = "0";
+        }
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: function () {
+          updateCaptions(tl.time());
+        }
+      });
+
+      // ------------------------------------------------------------------
+      // CLEAN INITIAL BASELINES (X = 540 locked, blank white drafting paper)
+      // ------------------------------------------------------------------
+      gsap.set("#header-bar", { opacity: 0, y: -18 });
+      gsap.set(cyl.pos, { x: 540, y: 760 });
+      gsap.set(cyl.root, { opacity: 1, scale: 1.20, svgOrigin: "0 0" });
+      gsap.set(cyl.pointer, { opacity: 0, y: 462 }); // tip at 486 = 28px above rim (760 - 205*1.2 = 514)
+      gsap.set(cyl.rotor, { rotation: 0, svgOrigin: "0 0" });
+      gsap.set("#click-strike", { yPercent: -50, scaleX: 0 });
+      gsap.set(["#i-b1", "#i-b2", "#pq-bar"], { scaleX: 0 });
+      gsap.set(["#i-n1", "#i-d1", "#i-n2", "#i-d2", "#i-eq", "#pq-label", "#pq-num", "#pq-den"], { opacity: 0 });
+      for (let i = 1; i <= 6; i++) {
+        gsap.set(`#chamber-pulse-${i}`, { opacity: 0, scale: 1.0, svgOrigin: "0 0" });
+        gsap.set(`#sel-${i}`, { opacity: 0, scale: 1.0, svgOrigin: "0 0" });
+        gsap.set(`#chamber-num-${i}`, { opacity: 0, scale: 0.65, svgOrigin: "0 0" });
+      }
+      gsap.set(["#bullet-1", "#bullet-2"], { opacity: 0, scale: 0.65, svgOrigin: "0 0" });
+      gsap.set(["#bullet-halo-1", "#bullet-halo-2"], { opacity: 0, scale: 1.0, svgOrigin: "0 0" });
+
+      // ------------------------------------------------------------------
+      // OPENING 1 [0:00.0 – 0:04.2]: Pencil Build Animation
+      // FIRST outer circle (0%->100%, 1.0s), THEN center pin + 6 chambers
+      // one-by-one clockwise (0.2s stagger each). Neutral black pencil only!
+      // ------------------------------------------------------------------
+      tl.to("#header-bar", { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.08);
+      // 1) Draw outer circular pencil line clockwise (0.15s -> 1.15s)
+      tl.to(cyl.outerRing, { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power2.out" }, 0.15);
+      tl.to(cyl.outerFill, { opacity: 1, duration: 0.45 }, 0.95);
+      tl.to(cyl.outerGhost, { opacity: 0.24, duration: 0.5 }, 1.05);
+      tl.to(cyl.ticks, { opacity: 1, duration: 0.55 }, 1.1);
+      // 2) Draw center pin (1.20s -> 1.50s)
+      tl.to(cyl.centerPinRing, { attr: { "stroke-dashoffset": 0 }, duration: 0.35, ease: "power2.out" }, 1.2);
+      tl.to(cyl.centerPinDot, { opacity: 1, duration: 0.2 }, 1.45);
+      // 3) Draw all 6 chamber holes one-by-one clockwise (0.2s stagger!)
+      for (let i = 1; i <= 6; i++) {
+        tl.to(`#chamber-ring-${i}`, {
+          attr: { "stroke-dashoffset": 0 },
+          duration: 0.42,
+          ease: "power2.out"
+        }, 1.50 + (i - 1) * 0.20);
+      }
+      // Show top pointer 28px above outer rim
+      tl.to(cyl.pointer, { opacity: 1, duration: 0.35, ease: "power2.out" }, 2.75);
+
+      // ------------------------------------------------------------------
+      // OPENING 2 [0:04.2 – 0:11.8]: Slow Zoom (1.00->1.08x) + Heartbeat Glow
+      // Load Chamber 1 on "two bullets" (5.30s), Chamber 2 beside it (9.82s)
+      // ------------------------------------------------------------------
+      tl.to(cyl.root, { scale: 1.296, duration: 1.3, ease: "power1.inOut" }, 4.2);
+      tl.to(cyl.pointer, { y: 442, duration: 1.3, ease: "power1.inOut" }, 4.2); // stays 28px above rim (760-205*1.296=494.3 -> tip 466)
+
+      // Chamber 1 drops in first from close to camera (big & light -> normal & dark, 0.48s)
+      tl.fromTo("#bullet-1",
+        { opacity: 0, scale: 2.35, filter: "brightness(1.85) saturate(0.55)", svgOrigin: "0 0" },
+        { opacity: 1, scale: 1.0, filter: "brightness(1) saturate(1)", duration: 0.48, ease: "power3.inOut", immediateRender: false },
+        5.30);
+      tl.fromTo("#chamber-pulse-1", { opacity: 0.9, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.48, duration: 0.65, ease: "power2.out", immediateRender: false }, 5.74);
+
+      // Chamber 2 drops in right after (big & light -> normal & dark, 0.48s -> finishes in ~1s total!)
+      tl.fromTo("#bullet-2",
+        { opacity: 0, scale: 2.35, filter: "brightness(1.85) saturate(0.55)", svgOrigin: "0 0" },
+        { opacity: 1, scale: 1.0, filter: "brightness(1) saturate(1)", duration: 0.48, ease: "power3.inOut", immediateRender: false },
+        5.78);
+      tl.fromTo("#chamber-pulse-2", { opacity: 0.9, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.48, duration: 0.65, ease: "power2.out", immediateRender: false }, 6.22);
+
+      // Hypnotic heartbeat glow on BOTH bullets from 6.9s until "spins" (~12.4s)
+      [6.9, 8.2].forEach((th) => {
+        tl.to(["#bullet-1", "#bullet-2"], { scale: 1.06, duration: 0.42, ease: "sine.inOut", yoyo: true, repeat: 1 }, th);
+        tl.fromTo(["#bullet-halo-1", "#bullet-halo-2"], { opacity: 0.0, scale: 1.0 },
+          { opacity: 0.85, scale: 1.24, duration: 0.42, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, th);
+      });
+
+      // Adjacency confirmation pulse on "two chambers right next to each other" (9.82s)
+      tl.fromTo("#chamber-pulse-1", { opacity: 0.95, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.42, duration: 0.72, ease: "power2.out", immediateRender: false }, 9.82);
+      tl.fromTo("#chamber-pulse-2", { opacity: 0.95, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.42, duration: 0.72, ease: "power2.out", immediateRender: false }, 9.88);
+      [10.7, 11.7].forEach((th) => {
+        tl.to(["#bullet-1", "#bullet-2"], { scale: 1.06, duration: 0.38, ease: "sine.inOut", yoyo: true, repeat: 1 }, th);
+        tl.fromTo(["#bullet-halo-1", "#bullet-halo-2"], { opacity: 0.0, scale: 1.0 },
+          { opacity: 0.95, scale: 1.26, duration: 0.38, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, th);
+      });
+
+      // ------------------------------------------------------------------
+      // OPENING 3 [0:12.4 – 0:17.3]: Hide Bullets -> 900° Spin -> Close-Up Zoom
+      // Rotating 900° (=180° mod 360°) shifts bullets 1&2 physically to 4&5!
+      // ------------------------------------------------------------------
+      // Immediately hide both bullets on "spins"
+      tl.to(["#bullet-1", "#bullet-2"], { opacity: 0, duration: 0.14 }, 12.45);
+      // Fast smooth clockwise spin (900° around exact X=540 center pivot, cubic ease-out)
+      tl.to(cyl.rotor, { rotation: 900, duration: 1.65, ease: "power3.out" }, 12.45);
+      // Smooth dramatic zoom RIGHT INTO the top-center chamber hole (under ▼)
+      // Hole sits at local (0, -124); at scale 4.2, pos.y = 820 + 124*4.2 = 1341 centers hole at (540, 820)
+      tl.to("#header-bar", { opacity: 0.0, duration: 0.45 }, 14.35);
+      tl.to(cyl.pointer, { opacity: 0.0, duration: 0.35 }, 14.35);
+      tl.to(cyl.pos, { y: 1341, duration: 1.8, ease: "power2.inOut" }, 14.25);
+      tl.to(cyl.root, { scale: 4.2, duration: 1.8, ease: "power2.inOut" }, 14.25);
+      // Subtle tension micro-tremor during hammer cock ticks (16.6, 16.85, 17.1)
+      [16.60, 16.85, 17.10].forEach((tt) => {
+        tl.to(cyl.pos, { y: 1332, duration: 0.06, yoyo: true, repeat: 1 }, tt);
+      });
+
+      // ------------------------------------------------------------------
+      // OPENING 4 [0:17.34 – 0:18.25]: HARD CUT Black Screen + Impact Shake
+      // ------------------------------------------------------------------
+      tl.set("#impact-screen", { opacity: 1 }, 17.34);
+      tl.fromTo("#impact-ring", { opacity: 0.95, scale: 0.45 },
+        { opacity: 0, scale: 2.35, duration: 0.45, ease: "power2.out", immediateRender: false }, 17.34);
+      // Sharp decaying X/Y impact shake (~0.25s)
+      const shakeSteps = [
+        [-22, 14], [18, -16], [-14, 11], [10, -8], [-6, 5], [3, -2], [0, 0]
+      ];
+      shakeSteps.forEach(([sx, sy], idx) => {
+        tl.to("#impact-content", { x: sx, y: sy, duration: 0.036, ease: "none" }, 17.34 + idx * 0.036);
+      });
+      tl.set("#impact-screen", { opacity: 0 }, 18.25);
+
+      // ------------------------------------------------------------------
+      // OPENING 5 [0:18.25 – 0:24.0]: Reappear Shifted (4&5) + Red Clicked Chamber
+      // ------------------------------------------------------------------
+      tl.set(cyl.pos, { x: 540, y: 760 }, 18.25);
+      tl.set(cyl.root, { scale: 1.20, svgOrigin: "0 0" }, 18.25);
+      tl.set(cyl.pointer, { y: 462, opacity: 1 }, 18.25);
+      tl.set("#header-bar", { opacity: 1 }, 18.25);
+      // Bullets reappear shifted in chambers 4 & 5 (since rotor=900°) proving it spun!
+      tl.to(["#bullet-1", "#bullet-2"], { opacity: 1, scale: 1.0, duration: 0.35, ease: "back.out(1.6)" }, 18.45);
+      // Highlight the TOP-CENTER hole in bold CRIMSON RED pencil (#DC2626 + red hatch)
+      tl.to(cyl.fixedClickMark, { opacity: 1, duration: 0.3, ease: "power2.out" }, 18.35);
+      [18.8, 20.4, 22.0].forEach((tp) => {
+        tl.fromTo("#fixed-click-pulse", { opacity: 0.9, scale: 1.0, svgOrigin: "0 0" },
+          { opacity: 0, scale: 1.45, duration: 0.78, ease: "power2.out", immediateRender: false }, tp);
+      });
+      // Draw curved pencil spin arrow above right with loop on "offers you a choice"
+      tl.to("#spin-arrow", { opacity: 1, duration: 0.15 }, 22.4);
+      [22.4, 24.4].forEach((tS) => {
+        tl.fromTo(cyl.spinArrowPath, { attr: { "stroke-dashoffset": 285 } },
+          { attr: { "stroke-dashoffset": 0 }, duration: 0.75, ease: "power2.out", immediateRender: false }, tS);
+        tl.fromTo("#spin-arrow-head", { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, tS + 0.52);
+      });
+
+      // ------------------------------------------------------------------
+      // SCENE 4 [0:24.0 – 0:31.5]: Option Fork (smooth glide up to Y=620)
+      // ------------------------------------------------------------------
+      tl.to(cyl.pos, { y: 620, duration: 0.55, ease: "power2.inOut" }, 24.8);
+      tl.to(cyl.root, { scale: 1.0, duration: 0.55, ease: "power2.inOut" }, 24.8);
+      tl.to(cyl.pointer, { y: 363, duration: 0.55, ease: "power2.inOut" }, 24.8); // tip 387 = 28px above rim (620-205=415)
+      tl.to("#fork-panel", { opacity: 1, duration: 0.25 }, 25.8);
+      tl.fromTo("#fork-left", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, 26.6);
+      tl.fromTo("#fork-or", { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: false }, 27.9);
+      tl.fromTo("#fork-right", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, 28.6);
+      tl.to("#fork-left", { scale: 1.05, duration: 0.26, yoyo: true, repeat: 1 }, 29.8);
+      tl.to("#fork-right", { scale: 1.05, duration: 0.26, yoyo: true, repeat: 1 }, 30.6);
+
+      // ------------------------------------------------------------------
+      // SCENE 5 [0:31.5 – 0:41.5]: Mid-Video Pencil Avatar CTA
+      // ------------------------------------------------------------------
+      tl.to(["#header-bar", cyl.root, cyl.pointer, "#fork-panel"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 31.5);
+      tl.set("#cta-badge", { textContent: "+", backgroundColor: "#DC2626" }, 31.8);
+      tl.set("#cta-text", { textContent: "Follow for more puzzles" }, 31.8);
+      tl.fromTo("#cta-layer", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1.0, duration: 0.4, ease: "back.out(1.4)" }, 31.9);
+      [32.5, 33.9, 35.3, 36.7, 38.1].forEach((tp) => {
+        tl.fromTo("#cta-ambient", { opacity: 0.6, scale: 1.0 },
+          { opacity: 0, scale: 1.46, duration: 1.1, ease: "power2.out", immediateRender: false }, tp);
+      });
+      tl.to("#cta-badge", { scale: 1.12, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 11 }, 32.5);
+      // Bounce-morph '+' -> forest green '✓' (#15803D) on "follow" (39.58s)
+      tl.to("#cta-badge", { scale: 1.28, backgroundColor: "#15803D", duration: 0.2, ease: "back.out(2.0)" }, 39.58);
+      tl.set("#cta-badge", { textContent: "✓" }, 39.70);
+      tl.to("#cta-badge", { scale: 1.0, duration: 0.2 }, 39.80);
+      tl.fromTo("#cta-pulse", { opacity: 0.9, scale: 1.0 }, { opacity: 0, scale: 1.48, duration: 0.75, ease: "power2.out", immediateRender: false }, 39.62);
+
+      // ------------------------------------------------------------------
+      // SCENE 6 [0:41.5 – 0:51.5]: Wrong Intuition (reset to 1&2 for proof)
+      // ------------------------------------------------------------------
+      tl.to("#cta-layer", { opacity: 0, duration: 0.2 }, 41.4);
+      tl.set("#spin-arrow", { opacity: 0 }, 41.5);
+      tl.set(cyl.fixedClickMark, { opacity: 0 }, 41.5);
+      tl.set(cyl.rotor, { rotation: 1080 }, 41.5); // 0 mod 360: bullets cleanly in 1 & 2!
+      tl.set(cyl.pos, { x: 540, y: 620 }, 41.5);
+      tl.set(cyl.root, { scale: 1.0, svgOrigin: "0 0" }, 41.5);
+      tl.set(cyl.pointer, { y: 363 }, 41.5);
+      tl.to(["#header-bar", cyl.root, cyl.pointer], { opacity: 1, duration: 0.3 }, 41.55);
+
+      // Ping bullets 1 -> 2 on "two bullets" (44.28s)
+      tl.to("#bullet-1", { scale: 1.15, svgOrigin: "0 0", duration: 0.18, yoyo: true, repeat: 1 }, 44.2);
+      tl.to("#bullet-2", { scale: 1.15, svgOrigin: "0 0", duration: 0.18, yoyo: true, repeat: 1 }, 44.5);
+      // Sweep all 6 chambers clockwise on "six chambers" (45.0s)
+      for (let i = 1; i <= 6; i++) {
+        tl.fromTo(`#sel-${i}`, { opacity: 0.85, attr: { stroke: "#1C1D20" } },
+          { opacity: 0, duration: 0.32, immediateRender: false }, 45.0 + (i - 1) * 0.14);
+      }
+      // Stacked fraction "2/6 = 1/3" stroke-by-stroke
+      tl.to("#intuition-panel", { opacity: 1, duration: 0.25 }, 46.5);
+      tl.to("#i-b1", { scaleX: 1, duration: 0.3, ease: "power2.out" }, 46.65);
+      tl.to(["#i-n1", "#i-d1"], { opacity: 1, duration: 0.25 }, 46.88);
+      tl.to("#i-eq", { opacity: 1, duration: 0.2 }, 47.4);
+      tl.to("#i-b2", { scaleX: 1, duration: 0.3, ease: "power2.out" }, 47.6);
+      tl.to(["#i-n2", "#i-d2"], { opacity: 1, duration: 0.25 }, 47.82);
+      tl.to("#intuition-panel", { scale: 1.03, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, 49.5);
+
+      // ------------------------------------------------------------------
+      // SCENE 7 [0:51.5 – 1:05.0]: Numbering 1–6 Clockwise & First Click
+      // Move pointer smoothly to Y=318 (tip 342) cleanly ABOVE number "1"!
+      // ------------------------------------------------------------------
+      tl.to("#intuition-panel", { opacity: 0, duration: 0.25 }, 51.4);
+      tl.fromTo("#status-line", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.25, ease: "back.out(1.6)", immediateRender: false }, 52.0);
+      tl.fromTo("#status-wrap", { scale: 1.0 }, { scale: 1.06, duration: 0.28, yoyo: true, repeat: 1, immediateRender: false }, 53.7);
+      tl.to(cyl.pointer, { y: 318, duration: 0.35, ease: "power2.out" }, 55.5);
+
+      // Pop numbers 1..6 clockwise (0.25s stagger)
+      for (let i = 1; i <= 6; i++) {
+        tl.to(`#chamber-num-${i}`, {
+          opacity: 1, scale: 1.0, duration: 0.28, ease: "back.out(2.0)"
+        }, 56.1 + (i - 1) * 0.25);
+        tl.fromTo(`#sel-${i}`, { opacity: 0.72, attr: { stroke: "#1C1D20" } },
+          { opacity: 0, duration: 0.35, immediateRender: false }, 56.1 + (i - 1) * 0.25);
+      }
+      // Mark bullets (1 & 2) amber on 59.9s
+      tl.to(["#chamber-num-1", "#chamber-num-2"], { attr: { fill: "#D97706" }, duration: 0.25 }, 59.9);
+      tl.fromTo("#chamber-pulse-1", { opacity: 0.9, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.38, duration: 0.65, ease: "power2.out", immediateRender: false }, 60.0);
+      tl.fromTo("#chamber-pulse-2", { opacity: 0.9, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.38, duration: 0.65, ease: "power2.out", immediateRender: false }, 60.35);
+      // Trace empty chambers 3, 4, 5, 6 cobalt blue (#2563EB + cobalt hatch)
+      [3, 4, 5, 6].forEach((n, idx) => {
+        const t = 62.3 + idx * 0.35;
+        tl.to(`#chamber-ring-${n}`, { attr: { stroke: "#2563EB", fill: "url(#hatch-cobalt)" }, duration: 0.28 }, t);
+        tl.to(`#chamber-num-${n}`, { attr: { fill: "#2563EB" }, duration: 0.25 }, t);
+        tl.fromTo(`#sel-${n}`, { opacity: 0.85, attr: { stroke: "#2563EB" } },
+          { opacity: 0, duration: 0.35, immediateRender: false }, t);
+      });
+
+      // ------------------------------------------------------------------
+      // SCENE 8 [1:05.0 – 1:19.0]: Option 1: Spin Again
+      // ------------------------------------------------------------------
+      tl.fromTo("#opt1-panel", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, 66.2);
+      tl.to(cyl.rotor, { rotation: 2160, duration: 1.8, ease: "power3.out" }, 67.5);
+      // Fast clockwise cobalt radar sweep
+      for (let round = 0; round < 2; round++) {
+        for (let i = 1; i <= 6; i++) {
+          tl.fromTo(`#sel-${i}`, { opacity: 0.9, attr: { stroke: "#2563EB" } },
+            { opacity: 0, duration: 0.26, immediateRender: false }, 69.5 + round * 0.9 + (i - 1) * 0.14);
+        }
+      }
+      // Highlight 1-2 crimson/amber on "two have bullets"
+      tl.fromTo("#chamber-pulse-1", { opacity: 0.95, scale: 1.0, attr: { stroke: "#DC2626" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.42, duration: 0.7, ease: "power2.out", immediateRender: false }, 72.1);
+      tl.fromTo("#chamber-pulse-2", { opacity: 0.95, scale: 1.0, attr: { stroke: "#DC2626" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.42, duration: 0.7, ease: "power2.out", immediateRender: false }, 72.45);
+      tl.to("#opt1-panel", { scale: 1.04, duration: 0.3, yoyo: true, repeat: 1 }, 74.8);
+      // Red pencil strikethrough across "first shot: click" + dim pill to 0.30 on "erases"
+      tl.to("#click-strike", { scaleX: 1, duration: 0.32, ease: "power2.inOut" }, 77.7);
+      tl.to("#status-wrap", { opacity: 0.3, duration: 0.32, ease: "power2.out" }, 77.7);
+
+      // ------------------------------------------------------------------
+      // SCENE 9 [1:19.0 – 1:58.0]: Option 2: Don't Spin & Live Case Proof
+      // ------------------------------------------------------------------
+      tl.to(["#status-line", "#opt1-panel"], { opacity: 0, duration: 0.25 }, 79.5);
+      tl.to("#opt1-summary", { opacity: 1, duration: 0.3 }, 79.8);
+      tl.fromTo("#opt2-panel", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, 80.1);
+      // Ambient gentle pulses before 1/4 labels pop
+      tl.fromTo("#chamber-pulse-3", { opacity: 0.45, scale: 1.0, attr: { stroke: "#2563EB" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.24, duration: 0.7, immediateRender: false }, 83.2);
+      tl.fromTo("#chamber-pulse-5", { opacity: 0.45, scale: 1.0, attr: { stroke: "#2563EB" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.24, duration: 0.7, immediateRender: false }, 84.5);
+
+      // Pop "1/4" sequentially on EXACT Whisper word hits for "3, 4, 5, or 6"
+      const fracTimes = [86.60, 87.44, 88.18, 88.78];
+      [3, 4, 5, 6].forEach((n, idx) => {
+        const t = fracTimes[idx];
+        tl.fromTo(`#frac-${n}`, { opacity: 0, scale: 0.5, svgOrigin: "0 0" },
+          { opacity: 1, scale: 1.0, duration: 0.28, ease: "back.out(2.0)", immediateRender: false }, t);
+        tl.fromTo(`#chamber-pulse-${n}`, { opacity: 0.7, scale: 1.0, attr: { stroke: "#2563EB" }, svgOrigin: "0 0" },
+          { opacity: 0, scale: 1.32, duration: 0.55, immediateRender: false }, t);
+      });
+      tl.to(["#frac-3", "#frac-4", "#frac-5", "#frac-6"], { scale: 1.14, svgOrigin: "0 0", duration: 0.28, yoyo: true, repeat: 1 }, 89.8);
+
+      // Draw curved amber "NEXT" arrow outside numbers (R = 297)
+      tl.to("#next-arrow", { opacity: 1, duration: 0.2 }, 91.4);
+      tl.fromTo("#next-arrow-path", { attr: { "stroke-dashoffset": 320 } },
+        { attr: { "stroke-dashoffset": 0 }, duration: 0.85, ease: "power2.out", immediateRender: false }, 91.5);
+      tl.to("#next-arrow-head", { scale: 1.2, svgOrigin: "0 0", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, 92.6);
+
+      // Reveal case-table card ONLY when Row 1 arrives (NO empty placeholder!)
+      tl.to("#case-table", { opacity: 1, duration: 0.3, ease: "power2.out" }, 96.65);
+
+      const cases = [
+        { row: "#row-3", from: 3, to: 4, tFrom: 96.7, tTo: 98.2, danger: false },
+        { row: "#row-4", from: 4, to: 5, tFrom: 99.9, tTo: 101.4, danger: false },
+        { row: "#row-5", from: 5, to: 6, tFrom: 103.5, tTo: 104.8, danger: false },
+        { row: "#row-6", from: 6, to: 1, tFrom: 106.2, tTo: 108.4, danger: true },
+      ];
+      cases.forEach((c) => {
+        tl.to(c.row, { opacity: 1, duration: 0.25 }, c.tFrom);
+        tl.set(`#sel-${c.from}`, { attr: { stroke: "#1C1D20" } }, c.tFrom);
+        tl.to(`#sel-${c.from}`, { opacity: 1, duration: 0.15 }, c.tFrom);
+        tl.to(`#sel-${c.from}`, { opacity: 0, duration: 0.15 }, c.tTo);
+        tl.set(`#sel-${c.to}`, { attr: { stroke: c.danger ? "#DC2626" : "#15803D" } }, c.tTo);
+        tl.to(`#sel-${c.to}`, { opacity: 1, duration: 0.18 }, c.tTo);
+        if (c.danger) {
+          tl.fromTo("#chamber-pulse-1", { opacity: 0.95, scale: 1.0, attr: { stroke: "#DC2626" }, svgOrigin: "0 0" },
+            { opacity: 0, scale: 1.48, duration: 0.75, ease: "power2.out", immediateRender: false }, c.tTo);
+        } else {
+          tl.to(`#sel-${c.to}`, { opacity: 0, duration: 0.2 }, c.tTo + 1.0);
+        }
+      });
+
+      // Box row 6->1 + breathing crimson pulse
+      tl.to("#row-6-box", { opacity: 1, duration: 0.3 }, 109.2);
+      [110.5, 112.4, 114.6, 116.2].forEach((tp) => {
+        tl.fromTo("#chamber-pulse-1", { opacity: 0.8, scale: 1.0, attr: { stroke: "#DC2626" }, svgOrigin: "0 0" },
+          { opacity: 0, scale: 1.42, duration: 0.9, ease: "power2.out", immediateRender: false }, tp);
+        tl.to("#row-6-box", { scale: 1.02, duration: 0.38, yoyo: true, repeat: 1, ease: "sine.inOut" }, tp);
+      });
+      // Stroke-by-stroke stacked "P(die) = 1/4"
+      tl.to("#p-quarter", { opacity: 1, duration: 0.2 }, 114.1);
+      tl.to("#pq-label", { opacity: 1, duration: 0.3 }, 114.15);
+      tl.to("#pq-bar", { scaleX: 1, duration: 0.35, ease: "power2.out" }, 114.45);
+      tl.to(["#pq-num", "#pq-den"], { opacity: 1, duration: 0.3 }, 114.78);
+
+      // ------------------------------------------------------------------
+      // SCENE 10 [1:58.0 – 2:12.0]: Final Verdict (Arcs at R=297, pointer above arc!)
+      // ------------------------------------------------------------------
+      tl.to(["#opt1-summary", "#opt2-panel", "#next-arrow", "#sel-1"], { opacity: 0, duration: 0.3 }, 117.5);
+      tl.to(["#frac-3", "#frac-4", "#frac-5", "#frac-6"], { opacity: 0, duration: 0.2 }, 117.5);
+      tl.to(cyl.pointer, { y: 278, duration: 0.35, ease: "power2.out" }, 118.2); // tip 302 = 17px above arc outer edge (319)
+      tl.to("#verdict-arcs", { opacity: 1, duration: 0.15 }, 119.1);
+      tl.to("#arc-amber", { attr: { "stroke-dashoffset": 0 }, duration: 1.1, ease: "power2.out" }, 119.2);
+      tl.to("#arc-cobalt", { attr: { "stroke-dashoffset": 0 }, duration: 2.8, ease: "power1.inOut" }, 120.3);
+      const dotAnim = { deg: 10 };
+      tl.to("#verdict-travel-dot", { opacity: 1, duration: 0.15 }, 120.3);
+      tl.to(dotAnim, {
+        deg: 230,
+        duration: 2.8,
+        ease: "power1.inOut",
+        onUpdate: function () {
+          const rad = (dotAnim.deg * Math.PI) / 180;
+          cyl.travelDot.setAttribute("cx", (297 * Math.cos(rad)).toFixed(1));
+          cyl.travelDot.setAttribute("cy", (297 * Math.sin(rad)).toFixed(1));
+        }
+      }, 120.3);
+      tl.to("#verdict-travel-dot", { opacity: 0, duration: 0.35 }, 123.2);
+      tl.fromTo("#chamber-pulse-1", { opacity: 0.85, scale: 1.0, attr: { stroke: "#D97706" }, svgOrigin: "0 0" },
+        { opacity: 0, scale: 1.4, duration: 0.7, immediateRender: false }, 124.2);
+
+      // Giant side-by-side verdict cards
+      tl.to("#verdict-panel", { opacity: 1, duration: 0.2 }, 126.2);
+      tl.fromTo("#verdict-left", { scale: 0.85, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.3, ease: "back.out(1.6)", immediateRender: false }, 126.4);
+      tl.to("#verdict-lt", { opacity: 1, duration: 0.25 }, 127.0);
+      tl.fromTo("#verdict-right", { opacity: 0 }, { opacity: 0.52, duration: 0.3, immediateRender: false }, 127.4);
+      tl.to("#verdict-win-box", { opacity: 1, duration: 0.35, ease: "power2.out" }, 129.6);
+      tl.to("#verdict-left", { scale: 1.04, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, 130.0);
+
+      // ------------------------------------------------------------------
+      // SCENE 11 [2:12.0 – 2:18.6]: Closing Loop CTA -> fade cleanly to #F7F4EE
+      // ------------------------------------------------------------------
+      tl.to(["#header-bar", cyl.root, cyl.pointer, "#verdict-panel"], { opacity: 0, duration: 0.35 }, 132.0);
+      tl.set("#cta-badge", { textContent: "+", backgroundColor: "#DC2626" }, 132.2);
+      tl.set("#cta-text", { textContent: "Like & follow for more" }, 132.2);
+      tl.fromTo("#cta-layer", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1.0, duration: 0.4, ease: "back.out(1.4)", immediateRender: false }, 132.3);
+      [133.0, 134.4, 135.8].forEach((tp) => {
+        tl.fromTo("#cta-ambient", { opacity: 0.6, scale: 1.0 },
+          { opacity: 0, scale: 1.46, duration: 1.1, ease: "power2.out", immediateRender: false }, tp);
+      });
+      tl.to("#cta-badge", { scale: 1.12, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 4 }, 133.0);
+      tl.to("#fade-overlay", { opacity: 1, duration: 0.6, ease: "power1.in" }, 138.0);
+
+      window.__seekTo = function (t) {
+        tl.seek(t, false);
+        updateCaptions(t);
+      };
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["puzzle-01-pencil"] = tl;
+
+      window.__hf = window.__hf || {};
+      window.__hf.duration = 138.62;
+      window.__hf.fps = 30;
+      window.__hf.seek = window.__seekTo;
+      window.__hf.timeline = tl;
+
+      window.__seekTo(0);
+    })();
+  </script>
+</body>
+</html>

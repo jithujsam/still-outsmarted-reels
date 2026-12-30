@@ -1,0 +1,7 @@
+.hyperframes/
+*.mp4
+*.wav
+*.aac
+*.m4a
+.DS_Store
+__pycache__/

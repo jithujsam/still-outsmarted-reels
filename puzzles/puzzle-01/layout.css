@@ -1,0 +1,238 @@
+/* ============================================================================
+ * Fixed 4-Band 1080x1920 Vertical Layout — White Paper + Black Pencil
+ * Exact Horizontal Lock: X = 540 px everywhere
+ * Consistent Vertical Gaps (>= 48 px between every adjacent band):
+ *   Band 1: Header Block      Y = 90 - 225 px
+ *   Band 2: Hero Diagram      Y = 280 - 970 px (cylinder center Y = 620 or 760)
+ *   Band 3: Math/Logic Panel  Y = 1030 - 1500 px (>= 56 px below hero arcs/labels)
+ *   Band 4: Subtitle Bar      Y = 1580 - 1740 px (bottom 180 px UI safe zone)
+ * ============================================================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  background: radial-gradient(circle at 50% 42%, #FAF8F3 0%, var(--paper) 58%, var(--paper-edge) 100%);
+  overflow: hidden;
+}
+
+/* Faint drafting dot-grid & subtle paper grain (<= 8% opacity) */
+#paper-texture {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Band 1: Header Block (Y: 90 - 225 px) */
+#header-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 90px;
+  height: 135px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.puzzle-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 24px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1.8px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  box-shadow: 2px 3px 0 rgba(28, 29, 32, 0.12);
+}
+
+.puzzle-title {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Band 2: Hero Diagram Stage (SVG full-canvas overlay) */
+#hero-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Band 3: Math & Logic Panel (Y: 1030 - 1500 px) */
+#math-panel {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  top: 1030px;
+  height: 470px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+  z-index: 15;
+}
+
+/* Stacked Vertical Fractions (numerator / bar / denominator) */
+.frac-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1;
+  margin: 0 6px;
+}
+.frac-stack .num {
+  padding-bottom: 6px;
+  min-width: 1.15em;
+  text-align: center;
+}
+.frac-stack .bar {
+  width: 100%;
+  height: 4.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transform-origin: left center;
+}
+.frac-stack .den {
+  padding-top: 6px;
+  min-width: 1.15em;
+  text-align: center;
+}
+
+/* Band 4: Subtitle Bar (Y: 1580 - 1740 px; bottom 180px safe zone) */
+#caption-zone {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 1580px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  pointer-events: none;
+}
+
+#caption-pill {
+  max-width: 900px;
+  padding: 18px 28px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.28;
+  text-align: center;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  box-shadow: 3px 4px 0 rgba(28, 29, 32, 0.14);
+}
+
+/* Pure matte black impact click screen (0:16.5 - 0:18.2) */
+#impact-screen {
+  position: absolute;
+  inset: 0;
+  background: var(--impact-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+#impact-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#impact-ring {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 999px;
+  border: 3px solid var(--impact-ink);
+  opacity: 0;
+}
+
+#impact-text {
+  font-family: var(--font-serif);
+  font-size: 132px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--impact-ink);
+  letter-spacing: -0.02em;
+}
+
+/* Closing paper fade */
+#fade-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* CTA Avatar layer (Scenes 5 & 11) */
+#cta-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1920px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
