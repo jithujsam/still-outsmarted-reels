@@ -1,6 +1,6 @@
 ---
 name: still-outsmarted
-description: Build 9:16 vertical White Paper + Black Pencil puzzle reels for @still_outsmarted using HyperFrames, GSAP, FFmpeg, and Whisper. Full style spec, pre-build brief, distinct prop silhouette checks, SVG/GSAP determinism guardrails, anti-scroll motion rules, and automated 2fps motion audit.
+description: Build 9:16 vertical White Paper + Black Pencil puzzle reels for @still_outsmarted using HyperFrames, GSAP, FFmpeg, and Whisper. Full style spec, procedural SVG/SFX asset creation playbook, pre-build brief, distinct prop silhouette checks, determinism guardrails, anti-scroll motion rules, and automated 2fps motion audit.
 ---
 # @still_outsmarted Puzzle Reel Pipeline
 
@@ -33,7 +33,8 @@ Before writing any animation code:
 - **Starter template files to copy & adapt:**
   - `/home/antigravity/AI Video Editor/puzzle-01-pencil/theme.css`
   - `/home/antigravity/AI Video Editor/puzzle-01-pencil/layout.css`
-  - `/home/antigravity/AI Video Editor/puzzle-01-pencil/primitives.js` (or `puzzle-27/primitives.js` for rope/timeline/bracket/flame/icon helpers)
+  - `/home/antigravity/AI Video Editor/puzzle-01-pencil/primitives.js` (circular/radial diagrams, hatch patterns, tangent-aligned curved arrows, bullet caps)
+  - `/home/antigravity/AI Video Editor/puzzle-27/primitives.js` (parametric wavy ropes, clip-path burn/ash trails, flickering flames, sparks, curly brackets, lighter/clock/watch/phone icons)
 - **Workspace root:** `/home/antigravity/AI Video Editor/` (final exports go to `export/`).
 - **GitHub repo:** `https://github.com/jithujsam/still-outsmarted-reels`
 
@@ -62,7 +63,7 @@ Use consistently across every puzzle so returning viewers read diagrams instanta
 - **Amber hatch (`hatch-amber`):** `8×8`, rotated `42°`, `rgba(217, 119, 6, 0.24)` base + `2.4px` `#D97706` strokes (`0.6` opacity).
 - **Red hatch (`hatch-red`):** `9×9`, rotated `-40°`, `rgba(220, 38, 38, 0.14)` base + `1.6px` `#DC2626` strokes (`0.45` opacity).
 - **Cobalt hatch (`hatch-cobalt`):** `10×10`, rotated `45°`, `rgba(37, 99, 235, 0.10)` base + `1.3px` `#2563EB` strokes (`0.28` opacity).
-- **Rope internal hatch:** Diagonal `1.6px` `#1C1D20` strokes spaced `15px` apart (`opacity: 0.75`), clipped inside each rope's exact wavy contour.
+- **Diagonal pencil fill:** Parallel `1.6px` `#1C1D20` strokes spaced `15px` apart (`opacity: 0.75`), clipped inside the prop's exact contour `<clipPath>`.
 
 ### Typography (HyperFrames Auto-Resolved — 0 Lint Errors)
 - **Serif display & math (`--font-serif`):** `"EB Garamond", "Liberation Serif", Georgia, serif`
@@ -77,7 +78,41 @@ Use consistently across every puzzle so returning viewers read diagrams instanta
 
 ---
 
-## 4. Strict Spacing, Geometry & Empty-State Guardrails (`1080 × 1920`)
+## 4. Procedural Asset Creation Playbook (SVG Props, Icons & SFX)
+Build **every** visual asset from clean, parameterized flat-vector SVG primitives in `primitives.js` (never stock images or photorealism) so assets scale infinitely at `1080×1920`, animate smoothly with GSAP, and match the drafting-paper pencil aesthetic automatically:
+
+1. **Multi-Layer Hand-Drawn Prop Formula:**
+   - **Fill layer:** Soft cream `#FDFBF7` (or `#F7F4EE`) so props separate cleanly from the drafting dot grid.
+   - **Semantic wash layer (optional):** Translucent cobalt/amber/red tint clipped inside the prop contour, aligned mathematically to the exact feature breakpoint.
+   - **Hatch texture layer:** Diagonal pencil strokes (`<pattern>` or clipped `<line>` array) for tactile illustrated depth.
+   - **Main graphite contour:** `#1C1D20` stroke (`3.2–3.5px`), `stroke-linecap="round"`, `stroke-linejoin="round"`, with `filter="url(#pencil-tooth)"` and pre-measured `stroke-dasharray`/`stroke-dashoffset` for clockwise `0% → 100%` draw-on animations.
+   - **Optional sheen/ghost:** Tiny `#FEF3C7` highlight arc (`opacity: 0.75`) on brass/amber caps, or faint `1.1px` double-stroke ghost ring (`opacity: 0.24`) on outer rims.
+2. **Parametric Distinct Silhouettes (When Multiple Props Exist):**
+   - Pass a **shape profile function** (e.g., `thicknessFn(u)` for ropes, `angle` arrays for gears/chambers, `faceValue` for dice/cards) into a shared builder rather than cloning identical paths!
+   - Sample `48–56` points along `u ∈ [0, 1]` with subtle organic `Math.sin(...)` micro-variation so lines feel drafted, not rigid CAD rectangles.
+   - Example (Puzzle 27): Rope 1 uses a sigmoid flare (`thin → thick` around `u = 0.53`); Rope 2 uses a Gaussian pinch (`thick → thin middle → thick` hourglass centered at `u = 0.49`).
+3. **Tangent-Aligned Curved Arrows (`arrowheadPath`):**
+   - Never hard-code arrowhead polygon points! Compute the tip and wings directly from the arc endpoint angle `endDeg`, circle radius `r`, unit tangent `(-sin θ, cos θ)` (CW) or `(sin θ, -cos θ)` (CCW), and radial normal `(cos θ, sin θ)` so arrowheads sit **flush** on the curve.
+4. **Curly Brackets & Callouts (`buildBracket`):**
+   - Build symmetric SVG quadratic-Bézier brackets (`M x1 y ... Q mid y+18, mid y+26 ...`) parameterized by `(x1, x2, y, color, text)` so every bracket spans exact prop segments cleanly.
+5. **Organic Secondary Props & Effects (Anchored at Local `(0, 0)`):**
+   - **Layered flames:** Soft radial amber halo ellipse + `#D97706` outer contour (`#1C1D20` outline) + `#FDE68A` inner core, driven deterministically by `sin/cos` harmonics of `tl.time()`.
+   - **Sparks / ember bursts:** Circle ring + `6` radial lines expanding via `scale: 0.4 → 1.7` and `opacity: 0.95 → 0`.
+   - **Tactile pencil icons** (lighter, clock, watch, phone, coin, lock, switch): Simple rounded `<rect>` + `<circle>` + `<line>` primitives (`#FDFBF7` fill, `#1C1D20` `3px` stroke, `#ECE6D9` muted secondary fills, `#D97706` tiny focal accents). Add optional draw-on crimson diagonal `<line>` slashes (`stroke-dasharray="160"`) for `"no clock / no watch / no phone"` constraints.
+   - **Dynamic reveal/wipe (`<clipPath>`):** Animate clip `<rect>` position/width inside `onUpdate` + `__seekTo`, pair with a dashed charcoal ash/guide line underneath, and hide `body` (`opacity: 0`) when `w <= 2`.
+6. **Procedural / CC0 Sound Effect Assets:**
+   - First extract lossless audio (`audio/original.aac`) — keep VO and existing SFX 100% untouched.
+   - If a new animation beat needs a crisp foley hit (e.g., bullet-load seat click, spark pop, pencil scratch):
+     - **Option A (CC0 recordings):** Search Openverse API (`https://api.openverse.org/v1/audio/?q=<query>&license=cc0`), verify license on source page, download short clip.
+     - **Option B (Python synthesis):** Build clean `44.1 kHz` mono WAV transients using `wave`/`struct`/`math` (e.g., short descending filtered noise whoosh + damped metallic sine harmonics `240 / 1680 / 3420 Hz` for brass-into-steel clicks).
+     - Mix subtly onto the original track with `ffmpeg ... amix=inputs=2:duration=first:dropout_transition=0:normalize=0`.
+7. **Reuse Checklist for New Puzzles (e.g., 18, 25, 26):**
+   - Put all new puzzle-specific SVG builders inside `puzzle-XX/primitives.js` using clean local `(0, 0)` coordinates and returning `{ group, setState, ... }` handles.
+   - Promote generally useful primitives (brackets, flames, icons, arrows, stacked fractions, hatch patterns) back into `templates/` inside `still-outsmarted-reels` so every future puzzle builds faster.
+
+---
+
+## 5. Strict Spacing, Geometry & Empty-State Guardrails (`1080 × 1920`)
 - **Strict `X = 540` center lock:** Never combine translate + scale + rotate on one SVG node. Always use 3 nested wrappers:
   1. `#hero-pos` — pure translate `(540, Y)`
   2. `#hero-scale` — pure scale around local `(0, 0)` with `svgOrigin: "0 0"`
@@ -94,15 +129,13 @@ Use consistently across every puzzle so returning viewers read diagrams instanta
 - **Snug pill containers:** Never apply `background`/`border`/`padding` directly to `.math-row` (`left: 0; right: 0`) — wrap inside a `display: inline-flex` inner pill div (e.g., `.proof-pill`).
 - **Asymmetric timeline ticks:** Never put `"minutes"` at `left: 50%` when the bar split is asymmetric (e.g., `0 — 30 — 45`, where `30` is at `66.7%`); center it between `0` and the first major tick (`253px` on a `760px` bar).
 - **No empty placeholder cards:** Never display an empty rounded container waiting for rows — reveal the card smoothly as Row 1 enters.
-- **SVG layering & arrowheads:**
+- **SVG layering & cleanup:**
   - Place fixed indicator overlays (e.g., crimson clicked-chamber ring) **after** `#hero-rotor` in SVG DOM order so they render visibly on top of opaque fills.
-  - Compute curved arrowheads mathematically along the **exact arc endpoint tangent** (`arrowheadPath`) so arrowheads never float detached.
-  - **Hide residual clip-path slivers:** When a burn/wipe clip rect shrinks to `w <= 2`, set `body.setAttribute("opacity", "0")` so zero 1px stroke slivers remain.
-  - **Clear guide lines under result text:** Fade out dotted ash trails / guide lines when replacement labels (`"30 minutes"`, `"15 minutes"`) appear.
+  - Clear dotted ash trails / guide lines when replacement labels (`"30 minutes"`, `"15 minutes"`) appear.
 
 ---
 
-## 5. Anti-Scroll Motion Rule (Zero Static Holds > 2.5s)
+## 6. Anti-Scroll Motion Rule (Zero Static Holds > 2.5s)
 Never leave the hero diagram visually frozen for more than **2.5 seconds** during narration:
 - **Opening build:** Draw outer boundary stroke first (`0% → 100%`, closed), then interior elements sequentially with short stagger (`0.2–0.3s`).
 - **Tension / setup beats:** Slow continuous camera push (`1.00 → 1.04–1.08`) or heartbeat glow pulse (`1.00 ↔ 1.06`) on key objects while constraints are read.
@@ -114,16 +147,16 @@ Never leave the hero diagram visually frozen for more than **2.5 seconds** durin
 
 ---
 
-## 6. Audio, Whisper & SFX Workflow
+## 7. Audio, Whisper & SFX Workflow
 1. Extract lossless original audio: `ffmpeg -y -i ref.mp4 -vn -c:a copy audio/original.aac`
 2. Extract 16kHz mono WAV for Whisper: `ffmpeg -y -i ref.mp4 -vn -ac 1 -ar 16000 audio/transcript_16k.wav`
 3. Transcribe with word timestamps: `~/.local/bin/whisper audio/transcript_16k.wav --model base --language en --word_timestamps True --output_format json --output_dir audio`
 4. Scan WAV peaks in Python to lock visual cuts/shakes to exact SFX transients (e.g., click, spin, follow ding).
-5. For subtle extra SFX (e.g., bullet-load drop/seat clicks), search CC0 clips via Openverse API (`https://api.openverse.org/v1/audio/?q=...&license=cc0`) or synthesize clean metallic transients in Python and mix subtly with FFmpeg `amix=inputs=2:duration=first:normalize=0`. Never alter voiceover pacing or trim silences.
+5. Mix any optional extra CC0/synthesized SFX subtly using FFmpeg `amix=inputs=2:duration=first:normalize=0`. Never alter voiceover pacing or trim silences.
 
 ---
 
-## 7. HyperFrames + GSAP Guardrails & Deterministic Seeking
+## 8. HyperFrames + GSAP Guardrails & Deterministic Seeking
 - Register `window.__timelines[compositionId] = tl`.
 - **Never rely on `onComplete` inside `tl.set()`** for clip-path/SVG state updates — HyperFrames seeks randomly/backward during rendering. Put all procedural state syncs (captions, flame flicker, clip-path `setBurn`) as pure deterministic updates inside **both** `gsap.timeline({ paused: true, onUpdate })` AND `window.__seekTo(t)`.
 - **Avoid `scale` tweens with `svgOrigin` on `<text>` elements** inside transformed `<g>` groups (can jump visually onto the header in headless Chrome) — use `attr: { opacity }` pulses instead or wrap `<text>` in its own centered `<g>`.
@@ -134,7 +167,7 @@ Never leave the hero diagram visually frozen for more than **2.5 seconds** durin
 
 ---
 
-## 8. Pre-Render QA & Automated Post-Render Motion Audit
+## 9. Pre-Render QA & Automated Post-Render Motion Audit
 1. **Lint:** `hyperframes lint` (must be `0 error(s)`).
 2. **Snapshot QA:** `hyperframes snapshot --at <key_timestamps>` across **every** scene & transition (split into 2 calls for long videos) and visually inspect every `contact-sheet.jpg` with `view_file` for overlaps, slivers, alignment, font mapping, and silhouette accuracy.
 3. **Render & lossless mux:**
@@ -150,7 +183,7 @@ Never leave the hero diagram visually frozen for more than **2.5 seconds** durin
 
 ---
 
-## 9. Final Delivery Format
+## 10. Final Delivery Format
 Always highlight the finished MP4 link with emojis so the user immediately sees where to click:
 `👉 🎬 **[CLICK HERE to open <filename>.mp4](file:///home/antigravity/AI%20Video%20Editor/export/<filename>.mp4)** ⬅️`
 Include exact path, resolution/fps/duration/size, audio details, lint result, and motion audit score.
