@@ -12,21 +12,27 @@ This repository is the **single source of truth** so any new session can immedia
 | **Puzzle 02: The 4 Glasses (5 Turns)** | `puzzles/puzzle-02-4glasses/` | `97.15s` | **1 (one-shot)** | **`3.6%` frozen · `0` holds `≥2.5s`** | Turntable, `U`/`D`/`?` glasses, blindfold, bell, split mini-tables, pure deterministic `render(t)` |
 
 ## Repository Structure
-- `skills/still-outsmarted/SKILL.md` — Full pipeline specification, style guide, procedural asset playbook, deterministic `render(t)` pattern, raised caption safe zone (`Y: 1455–1605 px`), and automated `2 fps` motion audit.
+- `PUZZLES.md` — Master tracker (`Puzzle #`, `Title`, `Header Pill`, `Status`, `Key Metrics`) to prevent numbering mix-ups.
+- `skills/still-outsmarted/SKILL.md` — Full pipeline specification, style guide, post-Puzzle 02 rules (no follow requests, clean `PAUSE TO SOLVE`, `1.0x` pacing with `+0.6s` holds only on dense proof/split beats), deterministic `render(t)` pattern, and raised caption safe zone (`Y: 1455–1605 px`).
 - `templates/`
   - `theme.css` — Warm drafting paper (`#F7F4EE`), graphite (`#1C1D20`), locked semantic accents (`#2563EB`, `#D97706`, `#DC2626`, `#15803D`), auto-resolved fonts (`EB Garamond`, `Inter`, `JetBrains Mono`).
   - `layout.css` — Fixed 4-band `1080 × 1920` layout (`Header Y: 90–225`, `Hero Y: 280–1020`, `Logic Panel Y: 1075–1400`, **raised Caption Pill `Y: 1455–1605`**, bottom `315 px` clear).
   - `primitives.js` — Circular/radial diagrams, hatch patterns, tangent-aligned curved arrows.
   - `rope-primitives.js` — Parametric uneven ropes, burn clip-paths, flames, sparks, brackets, icons.
   - `glass-primitives.js` — Top-down turntable, square-corner `U`/`D`/`?` glasses, blindfold, desk bell, spin arrows, symmetrical split mini-tables.
-  - `logo.png` — Official `@still_outsmarted` mascot avatar for CTA cards.
+  - `qa_motion.py` — Automated `2 fps` grayscale hero motion & bitrate audit (`< 5%` frozen, `0` holds `≥ 2.5s`, `≥ 2.2 Mbps`).
+  - `logo.png` — Official `@still_outsmarted` mascot avatar.
 - `puzzles/` — Complete HyperFrames compositions for Puzzle 01, Puzzle 27, and Puzzle 02 (large rendered MP4s/WAVs/caches are `.gitignore`d).
 
 ## Quick Start (New Session Handoff)
-1. Read `skills/still-outsmarted/SKILL.md`.
-2. Copy `templates/theme.css`, `templates/layout.css`, `templates/logo.png`, and the closest `primitives.js` into a new folder under `AI Video Editor/puzzle-XX/`.
-3. Probe audio (`ffprobe`) → transcribe word timestamps (`whisper --word_timestamps True`) → run Phase 1 storyboard snapshot QA (`hyperframes lint && hyperframes snapshot`).
-4. Build full deterministic `render(t)` animation + subtle procedural SFX (`amix`), render, mux losslessly, and run the `2 fps` motion audit (`crop=180:240:0:0` above the raised caption bar).
+Start every new session inside the project with:
+> *"Pull `main` and read `skills/still-outsmarted/SKILL.md` + `README.md` first."*
+
+1. Check `PUZZLES.md` for the next unused `Puzzle #` and `Header Pill`.
+2. Read `skills/still-outsmarted/SKILL.md`.
+3. Copy `templates/theme.css`, `templates/layout.css`, `templates/logo.png`, and the closest `primitives.js` into a new folder under `AI Video Editor/puzzle-XX/`.
+4. Probe audio (`ffprobe`) → transcribe word timestamps (`whisper --word_timestamps True`) → run Phase 1 storyboard snapshot QA (`hyperframes lint && hyperframes snapshot`).
+5. Build full deterministic `render(t)` animation + subtle procedural SFX (`amix`), render, mux losslessly, and run `python3 templates/qa_motion.py <export.mp4>`.
 
 ```bash
 cd "puzzles/puzzle-02-4glasses"

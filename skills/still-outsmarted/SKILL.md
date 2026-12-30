@@ -10,20 +10,21 @@ Follow this workflow to plan, direct, build, and verify crisp, retention-optimiz
 
 ## 1. Two-Phase Execution Gate & Pre-Build Brief
 Always inspect audio/video first before animating:
-1. **Download & probe** the reference video or voiceover (`ffprobe` for exact duration, resolution, fps, sample rate, channels).
-2. **If a reference video is given:** extract a contact sheet (`fps=1/5,scale=270:480,tile=5x5`) AND full-resolution PNG frames (`ffmpeg -ss <t> -i ref.mp4 -frames:v 1 frame.png`) whenever multiple props appear together so subtle silhouette differences are never missed (e.g., Puzzle 27 Rope 1 `thin→thick` vs Rope 2 `thick→thin→thick` hourglass).
-3. **Transcribe with word-level timestamps** (Whisper) and scan audio peaks in Python to lock key cuts/SFX to exact transients. Fix any obvious Whisper mishearings in caption text (e.g., `"Summer facing"` → `"Some are facing"`).
-4. **Write a brief scene map** covering:
+1. **Check `PUZZLES.md` first** to confirm the next unused `Puzzle #` and `Header Pill` (never reuse or misnumber a posted reel).
+2. **Download & probe** the reference video or voiceover (`ffprobe` for exact duration, resolution, fps, sample rate, channels).
+3. **If a reference video is given:** extract a contact sheet (`fps=1/5,scale=270:480,tile=5x5`) AND full-resolution PNG frames (`ffmpeg -ss <t> -i ref.mp4 -frames:v 1 frame.png`) whenever multiple props appear together so subtle silhouette differences are never missed (e.g., Puzzle 27 Rope 1 `thin→thick` vs Rope 2 `thick→thin→thick` hourglass).
+4. **Transcribe with word-level timestamps** (Whisper) and scan audio peaks in Python to lock key cuts/SFX to exact transients. Fix any obvious Whisper mishearings in caption text (e.g., `"Summer facing"` → `"Some are facing"`).
+5. **Write a brief scene map** covering:
    - **Core trick:** why naive intuition fails
    - **Exact state transitions and math proof** (verify branch outcomes mathematically — e.g., flipping 1U+1D adjacent forces 2U opposite + 2D opposite!)
    - **The 6-beat retention arc** locked to exact Whisper timestamps:
-     1. **Hook** (`0–5s`) — optional full-card editorial image (e.g., hook character photo) used in Scene 1 only
-     2. **Constraint Setup** (`5–25s`)
-     3. **Mid-Video Pause / Comment Bait** (`25–35s`) — **follow the script strictly** (e.g., NO follow ask if script only says `"Pause here and solve it. Comment your answer."`)
+     1. **Hook** (`0–5s`) — `1.0x` pacing; optional full-card editorial image used in Scene 1 only
+     2. **Constraint Setup** (`5–25s`) — `1.0x` pacing
+     3. **Mid-Video Pause** (`25–35s`) — short clean **`PAUSE TO SOLVE`** beat only (**NO comment-begging, NO follow requests**)
      4. **Wrong Intuition + Crimson Strikethrough** (`35–55s`)
-     5. **Core Reframe + Step-by-Step Live Visual Proof** (`55–110s`) — use side-by-side symmetrical mini-tables (`X = 295` & `X = 785`, `scale: 0.56`) for any Case A vs Case B branch split
-     6. **Exact Payoff + Closing Loop CTA** (last `10–15s`) — `@still_outsmarted` mascot CTA
-5. **Phase 1 → Approval → Phase 2 (when requested):** Build the SVG assets + deterministic scene switcher, run `hyperframes lint`, snapshot every scene & branch into contact sheets, verify math/clearances, and pause for approval before rendering the full animated MP4.
+     5. **Core Reframe + Step-by-Step Live Visual Proof** (`55–110s`) — use side-by-side symmetrical mini-tables (`X = 295` & `X = 785`, `scale: 0.56`) for any Case A vs Case B branch split; add **`+0.6s` holds *only* on dense proof/split beats** (never globally stretch to `0.9x`)
+     6. **Exact Payoff + Clean Outro** (last `10–15s`) — `1.0x` pacing; **NO follow requests anywhere** (neither mid-video nor outro)
+6. **Phase 1 → Approval → Phase 2 (when requested):** Build the SVG assets + deterministic scene switcher, run `hyperframes lint`, snapshot every scene & branch into contact sheets, verify math/clearances, and pause for approval before rendering the full animated MP4.
 
 ---
 
@@ -140,7 +141,8 @@ This guarantees **100% deterministic random/backward seeking**, zero `immediateR
    hyperframes render -f 30 -o render-silent.mp4
    ffmpeg -y -i render-silent.mp4 -i audio/master_with_sfx.m4a -c:v copy -c:a copy -shortest "/home/antigravity/AI Video Editor/export/<slug>.mp4"
    ```
-4. **Automated `2 fps` Motion Audit** (crop **above** the raised caption strip: `scale=180:320,crop=180:240:0:0,format=gray`):
-   - Target: **`< 35%` frozen hero time** (`diff < 0.08`) AND **`0` static stretches `≥ 2.5s`**.
-5. **Final Delivery Format:** Highlight the finished MP4 link with emojis:
+4. **Automated `2 fps` Motion & Bitrate Audit:** Run `python3 templates/qa_motion.py "/home/antigravity/AI Video Editor/export/<slug>.mp4"` (crops above the raised caption strip: `scale=180:320,crop=180:240:0:0,format=gray`).
+   - Par: **`< 5%` frozen hero time** (`diff < 0.08`), **`0` static stretches `≥ 2.5s`**, and **bitrate `≥ 2.2 Mbps`**.
+5. **Update `PUZZLES.md`** with the completed reel's `Puzzle #`, `Title`, `Header Pill`, `Status`, and `Key Metrics`.
+6. **Final Delivery Format:** Highlight the finished MP4 link with emojis:
    `👉 🎬 **[CLICK HERE to open <filename>.mp4](file:///home/antigravity/AI%20Video%20Editor/export/<filename>.mp4)** ⬅️`
