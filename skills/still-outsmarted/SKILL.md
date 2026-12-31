@@ -20,10 +20,10 @@ Always inspect audio/video first before animating:
    - **The 6-beat retention arc** locked to exact Whisper timestamps:
      1. **Hook** (`0–5s`) — `1.0x` pacing; optional full-card editorial image used in Scene 1 only
      2. **Constraint Setup** (`5–25s`) — `1.0x` pacing
-     3. **Mid-Video Pause** (`25–35s`) — short clean **`PAUSE TO SOLVE`** beat only (**NO comment-begging, NO follow requests**)
+     3. **Mid-Video Pause** (`25–35s`) — short clean deadpan **`PAUSE TO SOLVE`** beat only (**NO comment-begging, NO follow requests**)
      4. **Wrong Intuition + Crimson Strikethrough** (`35–55s`)
-     5. **Core Reframe + Step-by-Step Live Visual Proof** (`55–110s`) — use side-by-side symmetrical mini-tables (`X = 295` & `X = 785`, `scale: 0.56`) for any Case A vs Case B branch split; add **`+0.6s` holds *only* on dense proof/split beats** (never globally stretch to `0.9x`)
-     6. **Exact Payoff + Clean Outro** (last `10–15s`) — `1.0x` pacing; **NO follow requests anywhere** (neither mid-video nor outro)
+     5. **Core Reframe + Step-by-Step Live Visual Proof** (`55–110s`) — use side-by-side symmetrical mini-tables (`X = 295` & `X = 785`, `scale: 0.56`) for any Case A vs Case B branch split; add **`+0.5–0.8s` breathing holds *only* on dense proof/split beats** (never apply a uniform `0.9x` stretch)
+     6. **Exact Payoff + Clean Outro** (last `10–15s`) — `1.0x` pacing; **NO follow requests anywhere** (no mid-video or outro `"follow for more"`)
 6. **Phase 1 → Approval → Phase 2 (when requested):** Build the SVG assets + deterministic scene switcher, run `hyperframes lint`, snapshot every scene & branch into contact sheets, verify math/clearances, and pause for approval before rendering the full animated MP4.
 
 ---
@@ -146,3 +146,33 @@ This guarantees **100% deterministic random/backward seeking**, zero `immediateR
 5. **Update `PUZZLES.md`** with the completed reel's `Puzzle #`, `Title`, `Header Pill`, `Status`, and `Key Metrics`.
 6. **Final Delivery Format:** Highlight the finished MP4 link with emojis:
    `👉 🎬 **[CLICK HERE to open <filename>.mp4](file:///home/antigravity/AI%20Video%20Editor/export/<filename>.mp4)** ⬅️`
+
+---
+
+## 10. New Patterns & Tooling (Post-Puzzle 04 & 05)
+
+### Character SVGs, Orientation & Same-Scene Continuity (Puzzle 04)
+- **Strict upright orientation (`rotate(0deg)`):** Never rotate side-view character icons to follow a circle tangent. Flip horizontally only (`scaleX(1)` right / `scaleX(-1)` left) based on `vx`, keeping previous facing during vertical moves.
+- **Smooth editorial profiles:** Draw character heads with clean Bézier curves and **no** `#pencil-tooth` displacement filter so silhouettes stay crisp on mobile.
+- **Rim clearance:** Orbit perimeter characters cleanly outside the boundary ring (`FOX_ORBIT`) so strokes never slice through them.
+- **Short hook photo cuts:** Show editorial hook photos (e.g., Patrick Jane) only until the person's name finishes in the voiceover (`~1.35s`), then immediately transition into the puzzle diagram.
+- **Same-scene twists & matching stamps:** Keep payoff/twist states inside the exact same diagram/pond (e.g., desaturated water + B&W `× ×`-eye dead duck + happy fox + matching `SAFE` green / `DIED` crimson stamps).
+- **Zero blink effects:** Avoid full-screen opacity flashes (`#ink-flash`), rapid jitter tremors, or high-frequency pulse blinks.
+
+### Hybrid Design-Tool Style Option (Puzzle 05)
+- Keep the warm White Paper + Black Pencil identity, upgraded with:
+  - **Pure CSS `radial-gradient()` corner washes** (never heavy `filter: blur(95px)`, which slows software Chromium rendering ~3×).
+  - **Full-canvas `1px` hairline alignment guides** + **corner-anchor selection boxes (`□`)** framing key equations/answers.
+  - **`{ curly brace }` framing** on section chips and cold closes, plus numbered `01–04` step badges.
+
+### Audio, SFX Resources & Smooth Splices
+- **SFX sources to pair:**
+  1. **Openverse** (`openverse.org` / free API, no key needed — verify CC0 license; may return HTTP `429` on shared IPs).
+  2. **Real SFX** (`clipwing.pro/skills/real-sfx` — 78 UI sounds synced to frame / HyperFrames comps).
+  3. **earshot** (`github.com/Leonxlnx/earshot` — MIT, code-synthesized sounds & edit critique MCP).
+- **Fallback:** Synthesize crisp procedural SFX (`44.1 kHz` mono WAV: soft pops, filtered whooshes, payoff chimes) in Python when APIs rate-limit.
+- **Smooth promo/segment cuts:** Always splice with matched **`0.45s` `xfade=transition=fade` + `0.45s` `acrossfade=d=0.45:c1=tri:c2=tri`** inside the silence gap (never hard cuts with `0.04s` fades).
+
+### Rendering & Whisper Fallbacks
+- If `hyperframes` CLI is absent, render deterministically with Playwright + Chromium piping JPEGs into `ffmpeg` using `-loglevel error` (prevents `stderr` pipe deadlock) and `-b:v 2600k -minrate 2200k`.
+- If `faster-whisper` fails with PyAV `metadata_errors`, decode the 16 kHz mono WAV via stdlib `wave` into a `numpy.float32` array and pass the array directly to `model.transcribe()`.
