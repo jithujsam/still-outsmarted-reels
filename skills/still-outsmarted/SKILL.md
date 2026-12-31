@@ -165,12 +165,12 @@ This guarantees **100% deterministic random/backward seeking**, zero `immediateR
   - **Full-canvas `1px` hairline alignment guides** + **corner-anchor selection boxes (`□`)** framing key equations/answers.
   - **`{ curly brace }` framing** on section chips and cold closes, plus numbered `01–04` step badges.
 
-### Audio, SFX Resources & Smooth Splices
-- **SFX sources to pair:**
-  1. **Openverse** (`openverse.org` / free API, no key needed — verify CC0 license; may return HTTP `429` on shared IPs).
-  2. **Real SFX** (`clipwing.pro/skills/real-sfx` — 78 UI sounds synced to frame / HyperFrames comps).
-  3. **earshot** (`github.com/Leonxlnx/earshot` — MIT, code-synthesized sounds & edit critique MCP).
-- **Fallback:** Synthesize crisp procedural SFX (`44.1 kHz` mono WAV: soft pops, filtered whooshes, payoff chimes) in Python when APIs rate-limit.
+### Audio, SFX Workflow (Mandatory Default — Puzzle 06+)
+Use **[`templates/sfx_pipeline.py`](../../templates/sfx_pipeline.py)** on every new reel instead of ad-hoc scripts:
+1. **earshot (`github.com/Leonxlnx/earshot` — MIT, CPU-only, 922 designs):** Primary source for film/UI sounds (`python3 templates/sfx_pipeline.py --earshot-film-set audio/film_sfx` or `--earshot-make "soft paper slide" -o audio/slide.wav`). Zero API key, no model download for base install.
+2. **Openverse (`openverse.org` — CC0/PDM only):** Use `--fetch-openverse "<query>" --out <path>` for real whooshes/hits/foley. Always verify `license` is `cc0` or `pdm`; script retries with backoff on HTTP `429`.
+3. **Real SFX discipline (`clipwing.pro/skills/real-sfx`):** Place effects on the exact animation frame, duck SFX cleanly beneath the voiceover, keep a separate `audio/sfx.wav` stem, and avoid doubling already-baked SFX.
+4. **Procedural fallback:** Only if `earshot` and Openverse are unavailable, use `--cues cues.json --duration <sec> --out audio/sfx.wav`.
 - **Smooth promo/segment cuts:** Always splice with matched **`0.45s` `xfade=transition=fade` + `0.45s` `acrossfade=d=0.45:c1=tri:c2=tri`** inside the silence gap (never hard cuts with `0.04s` fades).
 
 ### Rendering & Whisper Fallbacks
